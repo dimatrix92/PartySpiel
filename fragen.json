@@ -131,6 +131,18 @@
 ["🤫🥇","Schweigen ist Gold","Stille Wasser sind tief","Morgenstund hat Gold im Mund","Nicht alles, was glänzt"],
 ["👩‍🦰🧜‍♀️🌊","Arielle","Vaiana","Merida","Aquaman"]
 ],
+"groessen": [
+["🏍️","Motorrad",210,"🍌","Banane",20],
+["🚗","Auto",430,"🚲","Fahrrad",180],
+["🦒","Giraffe",500,"🧍","Mensch",175],
+["🏀","Basketball",24,"🎱","Billardkugel",5.7],
+["🎸","E-Gitarre",100,"🎻","Geige",60],
+["✈️","Jumbojet",7100,"🚌","Linienbus",1200],
+["🌍","Erde",12742,"🌕","Mond",3474],
+["🍍","Ananas",30,"🍓","Erdbeere",4],
+["📱","Smartphone",15,"💳","Bankkarte",8.6],
+["🏈","Football",28,"🥚","Hühnerei",5.7]
+],
 "songs": [
 ["Las Ketchup", "The Ketchup Song (Aserejé)"],
 ["O-Zone", "Dragostea din tei"],

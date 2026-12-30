@@ -57,11 +57,13 @@ td{padding:calc(.45*var(--u)) calc(1*var(--u));border-bottom:1px solid #ffffff33
 .karte{background:#fff;color:#17153b;border-radius:calc(.7*var(--u));display:grid;place-content:center;font-weight:800;text-align:center;line-height:1}.karte.r{color:#d3213d}
 .karte.zu{background:repeating-linear-gradient(45deg,#a3243b 0 .6vw,#c23a52 .6vw 1.2vw);border:calc(.3*var(--u)) solid #fff}
 .renn{display:flex;gap:calc(3*var(--u));flex:1;min-height:0;align-items:center}
-.stapel{width:calc(15*var(--u));text-align:center;flex:none}.stapel .karte{height:calc(20*var(--u));font-size:calc(6.5*var(--u));margin-bottom:calc(1*var(--u))}
+.stapel{width:calc(15*var(--u));text-align:center;flex:none}.stapel .karte{height:calc(14*var(--u));font-size:calc(6.5*var(--u));margin-bottom:calc(1*var(--u))}
 .bahn{flex:1;position:relative;display:grid;gap:calc(.7*var(--u))}
 .spur{position:relative;height:calc(6.9*var(--u));background:#00000038;border-radius:calc(.8*var(--u))}
 .seiten{position:relative;height:calc(7.4*var(--u))}.seiten .karte{position:absolute;width:calc(5*var(--u));height:calc(7*var(--u));font-size:calc(2.2*var(--u));transform:translateX(-50%)}
 .pferd{position:absolute;top:50%;transform:translate(-50%,-50%);width:calc(9*var(--u));height:calc(6*var(--u));font-size:calc(2.7*var(--u));grid-auto-flow:column;gap:.2em;align-items:center;transition:left .7s cubic-bezier(.3,1.3,.6,1)}.pferd i{font-style:normal;transform:scaleX(-1)}
+.wt{position:absolute;right:13.5%;bottom:0;max-width:60%;text-align:right;font-size:calc(1.6*var(--u));font-weight:700;line-height:1.2;overflow:hidden}
+.chip{display:inline-block;font-size:calc(1.6*var(--u));font-weight:700;background:#0000004d;border-radius:99px;padding:.15em .7em;margin:0 .3em .3em 0}.da .chip{opacity:1;filter:none}.da .chip.weg{opacity:.4;text-decoration:line-through}.da .chip.offen{background:var(--gelb);color:var(--nacht)}
 .ziel{position:absolute;right:0;top:0;bottom:0;width:12.5%;background:repeating-conic-gradient(#fff3 0 25%,#0003 0 50%) 0 0/calc(2*var(--u)) calc(2*var(--u))}
 .wolke{flex:1;min-height:0;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:.1em .5em;overflow:hidden}.wolke button{background:none;padding:0 .1em;line-height:1.1;font-weight:800}
 .podest{display:flex;align-items:flex-end;justify-content:center;gap:calc(1.6*var(--u))}
@@ -73,7 +75,7 @@ body.maus #steuer,#steuer:focus-within{opacity:1}
 #hinweis:empty{display:none}
 #mitternacht{position:fixed;top:0;right:0;bottom:0;left:0;background:#0b0a24;z-index:8;display:none;place-content:center;text-align:center}
 #mitternacht.an{display:grid}#mitternacht b{font-size:calc(26*var(--u));line-height:1;color:var(--gelb);font-variant-numeric:tabular-nums}
-canvas{position:fixed;top:0;left:0;pointer-events:none;z-index:9}
+body>canvas{position:fixed;top:0;left:0;pointer-events:none;z-index:9}
 dialog{border:0;border-radius:18px;background:#fff;color:var(--nacht);padding:28px;width:min(620px,92vw);font-size:18px}
 dialog::backdrop{background:#000a}dialog label{display:block;margin:14px 0 4px;font-weight:700}
 dialog textarea{font:inherit;color:inherit}dialog input,dialog select,dialog textarea{width:100%;padding:10px;border:2px solid #aab;border-radius:10px;background:#fff}
@@ -85,8 +87,27 @@ dialog .zeile{gap:10px;margin-top:20px}
 <div id="hinweis" role="status"></div><div id="mitternacht"></div>
 <dialog id="dlg"></dialog>
 <script>
-/* Automatisch für ältere Fernseher-Browser umgewandelt. */
+/* Für ältere Fernseher-Browser gehalten. */
 "use strict";
+var __defProp2 = Object.defineProperty;
+var __defProps2 = Object.defineProperties;
+var __getOwnPropDescs2 = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols2 = Object.getOwnPropertySymbols;
+var __hasOwnProp2 = Object.prototype.hasOwnProperty;
+var __propIsEnum2 = Object.prototype.propertyIsEnumerable;
+var __defNormalProp2 = (obj, key, value) => key in obj ? __defProp2(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues2 = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp2.call(b, prop))
+      __defNormalProp2(a, prop, b[prop]);
+  if (__getOwnPropSymbols2)
+    for (var prop of __getOwnPropSymbols2(b)) {
+      if (__propIsEnum2.call(b, prop))
+        __defNormalProp2(a, prop, b[prop]);
+    }
+  return a;
+};
+var __spreadProps2 = (a, b) => __defProps2(a, __getOwnPropDescs2(b));
 var __defProp = Object.defineProperty;
 var __defProps = Object.defineProperties;
 var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
@@ -132,8 +153,9 @@ const G = {
   reaktion: ["Reaktion", "Warte, bis dein Handy grün wird. Zu früh gibt null Punkte!", "#2b2b38", "⚡"],
   tippen: ["Tipp-Duell", "Acht Sekunden lang tippen, so schnell du kannst.", "#123f8c", "👆"],
   werwuerde: ["Wer würde eher?", "Stimmt ab. Punkte gibt es, wenn du bei der Mehrheit liegst.", "#6d1f7a", "👀"],
-  pferde: ["Pferderennen", "Setz auf eine Farbe. Karten vom Stapel treiben dein Pferd an, Seitenkarten werfen es zurück.", "#14532d", "🐎"],
-  wolke: ["Wortwolke", "Schreib bis zu drei Begriffe. Punkte gibt es, wenn andere dasselbe denken.", "#1d3f72", "💬"]
+  pferde: ["Pferderennen", "Setz auf eine Farbe und behalte sie für dich. Mit Chips kannst du erhöhen, mitgehen oder bluffen.", "#14532d", "🐎"],
+  wolke: ["Wortwolke", "Schreib bis zu drei Begriffe. Punkte gibt es, wenn andere dasselbe denken.", "#1d3f72", "💬"],
+  mass: ["Augenmaß", "Winkel, Größen, Kreise: Stell es auf deinem Handy so genau ein, wie du kannst.", "#3d2a6b", "📐"]
 };
 const SYM = ["♠", "♥", "♦", "♣"], SF = [1, 0, 2, 3];
 let S = null, shown = "", adresse = "", basis = 0, bild = 0;
@@ -311,13 +333,15 @@ function lobby(s) {
   adresse = u;
   const w = wifi();
   const code = u ? qr(u) : "<h2>Kein Netzwerk gefunden</h2><p>Verbinde diesen Laptop mit dem WLAN.</p>";
-  $.innerHTML = '<div class="lobby"><div class="links '.concat(w ? "zwei" : "", '"><h2>Scannen und mitspielen</h2>\n  ').concat(w ? '<div class="paar"><div>'.concat(qr(w), '<p style="margin-top:.6em"><b>1.</b> Ins WLAN „').concat(esc(lade("wlan_n")), "“</p></div><div>").concat(code, '<p style="margin-top:.6em"><b>2.</b> Mitspielen</p></div></div>') : code + "<p>".concat(s.cloud ? "Geht mit WLAN und mit mobilen Daten." : "Dein Handy muss im selben WLAN sein.", "</p>"), '\n  <p class="adr">').concat(esc(u.replace(/^https?:\/\//, "")), '</p><p id="uhr"></p></div>\n  <div class="rechts"><h1>').concat(s.players.length ? s.players.length + (s.players.length === 1 ? " Person ist" : " Leute sind") + " dabei" : "Wer spielt mit?", '</h1>\n  <div class="leute">').concat(s.players.map((p) => '<button data-p="'.concat(p.id, '" class="').concat(p.da ? "" : "weg", '">').concat(esc(p.emoji), " ").concat(esc(p.name)).concat(p.host ? " 👑" : "", "</button>")).join("") || "<p>Sobald jemand den Code scannt, erscheint der Name hier.</p>", '</div>\n  <div class="spiele">').concat(Object.keys(G).map((k) => '<button data-g="'.concat(k, '" aria-pressed="').concat(s.set.games.includes(k), '">').concat(G[k][3], " ").concat(G[k][0]).concat(k === "musik" && s.songs >= 4 ? " (".concat(s.songs, " Songs)") : "", "</button>")).join(""), '</div>\n  <div class="zeile spiele">').concat([[2, "Kurz"], [3, "Mittel"], [5, "Lang"]].map(([n, t]) => '<button data-n="'.concat(n, '" aria-pressed="').concat(s.set.per === n, '">').concat(t, "</button>")).join(""), '<button data-auto aria-pressed="').concat(s.set.auto, '">Läuft automatisch</button><button data-dj aria-pressed="').concat(s.set.dj, '">🎧 2000er-Hits mit DJ</button><button data-ein>WLAN &amp; Einstellungen</button></div>\n  <div class="zeile"><button class="los" data-start style="font-size:calc(2.8*var(--u))">Spiel starten</button><button data-voll>Vollbild</button></div></div></div>');
+  $.innerHTML = '<div class="lobby"><div class="links '.concat(w ? "zwei" : "", '"><h2>Scannen und mitspielen</h2>\n  ').concat(w ? '<div class="paar"><div>'.concat(qr(w), '<p style="margin-top:.6em"><b>1.</b> Ins WLAN „').concat(esc(lade("wlan_n")), "“</p></div><div>").concat(code, '<p style="margin-top:.6em"><b>2.</b> Mitspielen</p></div></div>') : code + "<p>".concat(s.cloud ? "Geht mit WLAN und mit mobilen Daten." : "Dein Handy muss im selben WLAN sein.", "</p>"), '\n  <p class="adr">').concat(esc(u.replace(/^https?:\/\//, "")), '</p><p id="uhr"></p></div>\n  <div class="rechts"><h1>').concat(s.players.length ? s.players.length + (s.players.length === 1 ? " Person ist" : " Leute sind") + " dabei" : "Wer spielt mit?", '</h1>\n  <div class="leute">').concat(s.players.map((p) => '<button data-p="'.concat(p.id, '" class="').concat(p.da ? "" : "weg", '">').concat(esc(p.emoji), " ").concat(esc(p.name)).concat(p.host ? " 👑" : "", "</button>")).join("") || "<p>Sobald jemand den Code scannt, erscheint der Name hier.</p>", '</div>\n  <div class="spiele">').concat(Object.keys(G).map((k) => '<button data-g="'.concat(k, '" aria-pressed="').concat(s.set.games.includes(k), '">').concat(G[k][3], " ").concat(G[k][0]).concat(k === "musik" && s.songs >= 4 ? " (".concat(s.songs, " Songs)") : "", "</button>")).join(""), '</div>\n  <div class="zeile spiele">').concat([[2, "Kurz"], [3, "Mittel"], [5, "Lang"]].map(([n, t]) => '<button data-n="'.concat(n, '" aria-pressed="').concat(s.set.per === n, '">').concat(t, "</button>")).join(""), '<button data-auto aria-pressed="').concat(s.set.auto, '">Läuft automatisch</button><button data-dj aria-pressed="').concat(s.set.dj, '">🎧 2000er-Hits mit DJ</button><button data-hand aria-pressed="').concat(s.set.hand, '">🐎 Karten selbst aufdecken</button><button data-chips aria-pressed="').concat(s.set.chips && s.set.hand, '">🪙 Rennen mit Chips</button><button data-ein>WLAN &amp; Einstellungen</button></div>\n  <div class="zeile"><button class="los" data-start style="font-size:calc(2.8*var(--u))">Spiel starten</button><button data-voll>Vollbild</button></div></div></div>');
   $.querySelectorAll("[data-g]").forEach((b) => b.onclick = () => {
     const g = b.dataset.g, a = S.set.games;
     host("set", { set: __spreadProps(__spreadValues({}, S.set), { games: a.includes(g) ? a.filter((x) => x !== g) : [...a, g] }) });
   });
   $.querySelectorAll("[data-n]").forEach((b) => b.onclick = () => host("set", { set: __spreadProps(__spreadValues({}, S.set), { per: +b.dataset.n }) }));
   $.querySelector("[data-auto]").onclick = () => host("set", { set: __spreadProps(__spreadValues({}, S.set), { auto: !S.set.auto }) });
+  $.querySelector("[data-chips]").onclick = () => host("set", { set: __spreadProps2(__spreadValues2({}, S.set), { chips: !(S.set.chips && S.set.hand), hand: S.set.chips && S.set.hand ? S.set.hand : true }) });
+  $.querySelector("[data-hand]").onclick = () => host("set", { set: __spreadProps2(__spreadValues2({}, S.set), { hand: !S.set.hand }) });
   $.querySelector("[data-dj]").onclick = () => {
     if (!S.set.dj && !S.players.some((p) => p.host)) meld("Klick auf einen Namen und mach die Person zur Spielleitung. Sie ist dann DJ.");
     host("set", { set: __spreadProps(__spreadValues({}, S.set), { dj: !S.set.dj }) });
@@ -342,7 +366,8 @@ function optionen(s, l) {
 const eq = '<div class="eq">'.concat([..."12345678"].map((_, i) => '<i style="animation-delay:-'.concat(i * 0.27, "s;animation-duration:").concat(0.5 + i % 3 * 0.17, 's"></i>')).join(""), "</div>");
 function spielen(s) {
   let m;
-  if (s.game === "wolke") m = '<h1 style="font-size:calc(4*var(--u))" class="mitte">'.concat(esc(s.q), '</h1><div class="wolke" id="wo"></div>');
+  if (s.game === "mass") m = '<div class="buehne mitte">' + (s.art === "groesse" ? '<div class="riesig">' + esc(s.a) + " " + esc(s.b) + "</div>" : '<div class="riesig">' + { winkel: "📐", strecke: "📏", kreis: "⭕", flaeche: "🟡" }[s.art] + "</div>") + "<h1>" + esc(s.q) + "</h1><h2>Los, auf deinem Handy!</h2></div>";
+  else if (s.game === "wolke") m = '<h1 style="font-size:calc(4*var(--u))" class="mitte">'.concat(esc(s.q), '</h1><div class="wolke" id="wo"></div>');
   else if (s.game === "reaktion") m = '<div class="buehne mitte"><h1 id="gr">Warten …</h1><h2>Tippe erst, wenn es grün wird</h2></div>';
   else if (s.game === "tippen") m = '<div class="buehne"><h1 id="gr">Gleich geht’s los</h1><div id="rennen"></div></div>';
   else if (s.game === "werwuerde") m = '<div class="buehne mitte"><h1>'.concat(esc(s.q), "</h1><h2>Stimm auf deinem Handy ab</h2></div>");
@@ -364,12 +389,26 @@ function spielen(s) {
 }
 const LX = (p) => (p + 0.5) / 8 * 100;
 function rennen(s) {
-  $.innerHTML = kopf(s) + '<div class="renn"><div class="stapel"><div id="zk"></div><p id="zt" style="min-height:3.8em;font-weight:700"></p></div><div class="bahn"><div class="seiten">'.concat(Array.from({ length: s.etappen }, (_, i) => '<div class="karte zu" id="sk'.concat(i, '" style="left:').concat(LX(i + 1), '%"></div>')).join(""), "</div>").concat(SYM.map((f, i) => '<div class="spur"><div class="ziel"></div><div class="karte pferd '.concat(i === 1 || i === 2 ? "r" : "", '" id="pf').concat(i, '" style="left:').concat(LX(0), '%"><span>A').concat(f, "</span><i>🐎</i></div></div>")).join(""), "</div></div>") + fuss(s);
+  $.innerHTML = kopf(s) + '<div class="renn"><div class="stapel"><div id="zk"></div><p id="zt" style="min-height:3.8em;font-weight:700"></p>' + (s.knopf ? '<button class="los" id="auf"></button><p id="pot" style="font-size:calc(2.6*var(--u));font-weight:800;color:var(--gelb);margin-top:.5em"></p><button id="ofn" style="font-size:calc(1.2*var(--u))"></button>' : "") + '</div><div class="bahn"><div class="seiten">'.concat(Array.from({ length: s.etappen }, (_, i) => '<div class="karte zu" id="sk'.concat(i, '" style="left:').concat(LX(i + 1), '%"></div>')).join(""), "</div>").concat(SYM.map((f, i) => '<div class="spur"><div class="ziel"></div><div class="wt" id="wt' + i + '"></div><div class="karte pferd '.concat(i === 1 || i === 2 ? "r" : "", '" id="pf').concat(i, '" style="left:').concat(LX(0), '%"><span>A').concat(f, "</span><i>🐎</i></div></div>")).join(""), "</div></div>") + fuss(s);
   rn = 0;
+  const b = document.getElementById("auf");
+  if (b) b.onclick = () => host("next", { id: S.step });
+  const o = document.getElementById("ofn");
+  if (o) o.onclick = () => host("offen", { an: !S.set.offen });
 }
 let rn = 0;
 function rennzug(s) {
   if (!document.getElementById("zk")) return;
+  const auf = document.getElementById("auf");
+  if (auf && s.knopf && auf.textContent !== s.knopf) auf.textContent = s.knopf;
+  if (auf) {
+    document.getElementById("ofn").textContent = s.offen ? "Wetten verdecken" : "Wetten zeigen";
+    document.getElementById("pot").textContent = s.chips ? "Pot: " + s.pot : "";
+  }
+  SYM.forEach((f, i) => {
+    const w = document.getElementById("wt" + i), t = s.offen ? s.players.filter((p) => p.wette === i && !p.raus).map((p) => p.emoji + " " + p.name).join("  ") : "";
+    if (w && w.textContent !== t) w.textContent = t;
+  });
   const n = s.zuege.length;
   if (n && n === rn) return;
   const rot = (f) => f === 1 || f === 2 ? "r" : "", z = s.zuege[n - 1], zk = document.getElementById("zk");
@@ -412,6 +451,35 @@ function wolken(s) {
     if (w.scrollHeight <= w.clientHeight + 1 && w.scrollWidth <= w.clientWidth + 1) break;
   }
 }
+const bilder = {};
+function emoBild(e) {
+  if (bilder[e]) return bilder[e];
+  const n = 200, c = document.createElement("canvas");
+  c.width = c.height = n * 2;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  x.font = n + "px sans-serif";
+  x.textAlign = "center";
+  x.textBaseline = "middle";
+  x.fillText(e, n, n);
+  const d = x.getImageData(0, 0, n * 2, n * 2).data;
+  let l = n * 2, r = 0, o = n * 2, u = 0;
+  for (let i = 3, p = 0; i < d.length; i += 4, p++) if (d[i] > 40) {
+    const a = p % (n * 2), b = p / (n * 2) | 0;
+    if (a < l) l = a;
+    if (a > r) r = a;
+    if (b < o) o = b;
+    if (b > u) u = b;
+  }
+  return bilder[e] = { c, l, o, w: Math.max(1, r - l + 1), h: Math.max(1, u - o + 1) };
+}
+function male(cv, e, px) {
+  const b = emoBild(e), k = px / Math.max(b.w, b.h), q = window.devicePixelRatio || 1, w = b.w * k, h = b.h * k;
+  cv.width = Math.max(1, Math.round(w * q));
+  cv.height = Math.max(1, Math.round(h * q));
+  cv.style.width = w + "px";
+  cv.style.height = h + "px";
+  cv.getContext("2d").drawImage(b.c, b.l, b.o, b.w, b.h, 0, 0, cv.width, cv.height);
+}
 function aufloesung(s) {
   const l = s.loesung, punkte = () => [...s.players].filter((p) => p.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 3).map((p) => "".concat(esc(p.emoji), " ").concat(esc(p.name), " <b>+").concat(p.delta, "</b>")).join(" &nbsp; ") || "Diesmal gibt es keine Punkte.";
   let m;
@@ -421,9 +489,21 @@ function aufloesung(s) {
     klang(["E5", "G5", "C6"]);
     return;
   }
-  if (s.game === "pferde") {
+  if (s.game === "mass") {
+    const L = innerHeight * 0.3;
+    m = '<div style="display:flex;align-items:center"><div style="flex:1"><h2>' + esc(s.q) + '</h2><h1 style="color:var(--gelb);margin-top:.3em">' + (s.art === "kreis" ? "Wer hat den rundesten?" : esc(fmt(l.value, s.unit))) + "</h1></div>" + (s.art === "groesse" ? '<canvas id="ca" style="margin-right:2vw"></canvas><canvas id="cb"></canvas>' : "") + "</div>" + (r.length ? tab(r.map((x, i) => [i + 1, P(x.id).emoji + " " + P(x.id).name, esc(fmt(x.v, s.unit)), "+" + (P(x.id).delta || 0)])) : "<p>Niemand hat etwas abgegeben.</p>");
+    if (s.art === "groesse") setTimeout(() => {
+      const a = document.getElementById("ca"), b = document.getElementById("cb");
+      if (a && b) {
+        male(a, s.a, L);
+        male(b, s.b, L * l.value / 100);
+      }
+    }, 0);
+  } else if (s.game === "pferde") {
     const w = s.players.filter((p) => (s.antworten || {})[p.id] === l.correct);
-    m = '<div class="mitte"><div class="riesig">🐎'.concat(SYM[l.correct], "</div><h1>").concat(esc(s.opts[l.correct]), ' gewinnt das Rennen!</h1><h2 style="margin-top:.8em">').concat(w.length ? "Richtig gesetzt: " + esc(w.map((p) => p.name).join(", ")) : "Darauf hat niemand gesetzt.", "</h2></div>");
+    const cp = s.players.filter((p) => p.einsatz !== void 0).sort((a, b) => b.delta - a.delta).slice(0, 6);
+    if (cp.length) m = "<h1>".concat(SYM[l.correct], " ").concat(esc(s.opts[l.correct]), " gewinnt das Rennen!</h1>").concat(cp.filter((p) => !p.raus).length === 1 ? "<p>Alle anderen sind ausgestiegen, der Pot geht an die letzte Person im Rennen.</p>" : !cp.some((p) => !p.raus && p.wette === l.correct) ? "<p>Niemand im Rennen lag richtig. Der Pot wird geteilt.</p>" : "").concat(tab(cp.map((p) => ["", p.emoji + " " + p.name + " auf " + s.opts[p.wette] + (p.raus ? " (ausgestiegen)" : ""), "Einsatz " + p.einsatz, "+" + p.delta])));
+    else m = '<div class="mitte"><div class="riesig">🐎'.concat(SYM[l.correct], "</div><h1>").concat(esc(s.opts[l.correct]), ' gewinnt das Rennen!</h1><h2 style="margin-top:.8em">').concat(w.length ? "Richtig gesetzt: " + esc(w.map((p) => p.name).join(", ")) : "Darauf hat niemand gesetzt.", "</h2></div>");
     konfetti(3);
   } else if (s.game === "schaetzen") m = "<h2>".concat(esc(s.q), '</h2><h1 style="color:var(--gelb)">').concat(esc(fmt(l.value, s.unit)), "</h1>").concat(r.length ? tab(r.map((x, i) => [i + 1, P(x.id).emoji + " " + P(x.id).name, esc(fmt(x.v, s.unit)), "+" + (P(x.id).delta || 0)])) : "<p>Niemand hat geschätzt.</p>");
   else if (s.game === "reaktion") {
@@ -469,7 +549,7 @@ function zeichne() {
   wolken(s);
   const d = document.getElementById("da");
   if (d) {
-    const h = s.players.filter((p) => p.da || p.ok).map((p) => '<span class="'.concat(p.ok ? "ok" : "", '">').concat(esc(p.emoji), "</span>")).join("");
+    const h = s.phase === "race" && s.chips ? s.players.filter((p) => p.einsatz !== void 0).map((p) => '<b class="chip '.concat(p.raus ? "weg" : p.offen ? "offen" : "", '">').concat(esc(p.emoji), " ").concat(esc(p.name), " ").concat(p.einsatz, "</b>")).join("") : s.players.filter((p) => p.da || p.ok).map((p) => '<span class="'.concat(p.ok ? "ok" : "", '">').concat(esc(p.emoji), "</span>")).join("");
     if (d.innerHTML !== h) d.innerHTML = h;
   }
   const r = document.getElementById("rennen");

@@ -41,7 +41,8 @@ type Fragen struct {
 	Emoji      [][]string `json:"emoji"`
 	WerWuerde  []string   `json:"werwuerde"`
 	Wolke      []string   `json:"wolke"`
-	Songs      [][]string `json:"songs"` // Interpret, Titel: spielt der DJ selbst ab
+	Songs      [][]string `json:"songs"`    // Interpret, Titel: spielt der DJ selbst ab
+	Groessen   [][]any    `json:"groessen"` // Bild, Name, Länge, Bild, Name, Länge
 	Melodien   []Melodie  `json:"melodien"`
 }
 
@@ -69,6 +70,8 @@ type Item struct {
 	Tempo   float64
 	Datei   string
 	Song    string // nur DJ-Runden
+	Art     string // Augenmaß: winkel, strecke, kreis, flaeche, groesse
+	A, B    string // Augenmaß: die beiden Bilder beim Größenvergleich
 	Dur     time.Duration
 }
 type Answer struct {
@@ -80,10 +83,13 @@ type Settings struct {
 	Per   int      `json:"per"`
 	Auto  bool     `json:"auto"`
 	DJ    bool     `json:"dj"`
+	Hand  bool     `json:"hand"`  // Pferderennen: Karten einzeln aufdecken
+	Chips bool     `json:"chips"` // Pferderennen: mit Chips setzen, erhöhen, aussteigen
+	Offen bool     `json:"offen"` // Pferderennen: zeigen, wer auf welche Farbe gesetzt hat
 	Wolke []string `json:"wolke"` // eigene Umfragen, haben Vorrang
 }
 
-var alleSpiele = []string{"quiz", "schaetzen", "musik", "wahrfalsch", "emoji", "reaktion", "tippen", "werwuerde", "pferde", "wolke"}
+var alleSpiele = []string{"quiz", "schaetzen", "musik", "wahrfalsch", "emoji", "reaktion", "tippen", "werwuerde", "pferde", "wolke", "mass"}
 
 type Game struct {
 	mu       sync.Mutex
@@ -93,6 +99,10 @@ type Game struct {
 	phase    string // lobby intro play (race) reveal board final
 	texte    map[int][]string
 	rennen   []Zug
+	zugNr    int // aufgedeckte Karten, wenn von Hand aufgedeckt wird
+	zugAb    time.Time
+	einsatz  map[int]int // Chips im Pferderennen
+	raus     map[int]bool
 	step     int
 	items    []Item
 	idx      int
@@ -312,6 +322,57 @@ func (g *Game) baue() []Item {
 			for i := 0; i < (n+1)/2; i++ {
 				bl = append(bl, Item{Q: "Warte auf Grün, dann sofort tippen!"})
 			}
+		case "mass":
+			arten := []string{"winkel", "groesse", "strecke", "kreis", "flaeche"}
+			mrand.Shuffle(len(arten), func(a, b int) { arten[a], arten[b] = arten[b], arten[a] })
+			for i := 0; i < n && i < len(arten); i++ {
+				it := Item{Art: arten[i], Unit: "%", Dur: 30 * time.Second}
+				switch it.Art {
+				case "winkel":
+					w := 20 + mrand.Intn(150)
+					if w%45 == 0 {
+						w += 7
+					}
+					it.Q, it.Value, it.Unit = fmt.Sprintf("Stell einen Winkel von genau %d Grad ein", w), float64(w), "Grad"
+				case "strecke":
+					w := 11 + mrand.Intn(78)
+					if w == 50 {
+						w = 53
+					}
+					it.Q, it.Value = fmt.Sprintf("Triff auf der Linie genau %d Prozent", w), float64(w)
+				case "kreis":
+					it.Q, it.Value = "Zeichne mit dem Finger einen perfekten Kreis", 100
+				case "flaeche":
+					w := []int{2, 3, 4}[mrand.Intn(3)]
+					it.Q, it.Value = fmt.Sprintf("Mach die Fläche des gelben Kreises genau %s so groß wie die des weißen", []string{2: "doppelt", 3: "dreimal", 4: "viermal"}[w]), float64(w*100)
+				case "groesse":
+					var namen []string
+					var paare [][]any
+					for _, x := range f.Groessen {
+						if len(x) >= 6 {
+							a, _ := x[1].(string)
+							b, _ := x[4].(string)
+							namen, paare = append(namen, a+b), append(paare, x)
+						}
+					}
+					for _, j := range g.waehle(s, namen, 1) {
+						x := paare[j]
+						la, _ := x[2].(float64)
+						lb, _ := x[5].(float64)
+						if la <= 0 {
+							continue
+						}
+						it.A, _ = x[0].(string)
+						it.B, _ = x[3].(string)
+						it.Q = fmt.Sprintf("%s neben %s: Stell die richtige Größe ein", x[4], x[1])
+						it.Value = math.Round(lb/la*1000) / 10
+					}
+					if it.Q == "" {
+						continue
+					}
+				}
+				bl = append(bl, it)
+			}
 		case "pferde":
 			for i := 0; i < (n+3)/4; i++ {
 				bl = append(bl, Item{Q: "Welches Pferd gewinnt?", Opts: []string{"Pik", "Herz", "Karo", "Kreuz"}, Dur: 20 * time.Second})
@@ -386,7 +447,89 @@ func macheRennen() []Zug {
 	}
 }
 
+// Chips: Alle starten jedes Rennen mit startChips und zahlen den Grundeinsatz.
+// Wird erhöht, muss man mitgehen oder ist bei der nächsten Karte draußen.
+const startChips = 1000
+const grundEinsatz = 100
+
+func (g *Game) mitChips() bool { return g.set.Chips && g.set.Hand }
+
+func (g *Game) hoechster() int {
+	m := 0
+	for id, e := range g.einsatz {
+		if !g.raus[id] {
+			m = max(m, e)
+		}
+	}
+	return m
+}
+
+func (g *Game) zoegernde() []*Player {
+	var l []*Player
+	h := g.hoechster()
+	for _, p := range g.liste() {
+		if e, ok := g.einsatz[p.ID]; ok && !g.raus[p.ID] && e < h {
+			l = append(l, p)
+		}
+	}
+	return l
+}
+
+func (g *Game) pot() int {
+	s := 0
+	for _, e := range g.einsatz {
+		s += e
+	}
+	return s
+}
+
+// Erhöhen geht nur, bis das erste Pferd Stufe 4 erreicht.
+func (g *Game) erhoehbar() bool {
+	n := g.gelaufen()
+	if n == 0 {
+		return true
+	}
+	for _, z := range g.rennen[:n] {
+		for _, p := range z.Pos {
+			if p >= 4 {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func (g *Game) zahleAus(sieger int) map[int]int {
+	aktiv, gewinner, summe := []int{}, []int{}, 0
+	for id := range g.einsatz {
+		if !g.raus[id] {
+			aktiv = append(aktiv, id)
+			if int(g.answers[id].V) == sieger {
+				gewinner = append(gewinner, id)
+				summe += g.einsatz[id]
+			}
+		}
+	}
+	if len(aktiv) == 1 { // alle anderen sind ausgestiegen: Pot ohne Zeigen
+		gewinner, summe = aktiv, g.einsatz[aktiv[0]]
+	}
+	if len(gewinner) == 0 { // niemand lag richtig: Pot zurück an alle, die noch dabei sind
+		gewinner = aktiv
+		for _, id := range aktiv {
+			summe += g.einsatz[id]
+		}
+	}
+	out := map[int]int{}
+	for _, id := range gewinner {
+		out[id] = g.pot() * g.einsatz[id] / summe
+	}
+	return out
+}
+
 func (g *Game) gelaufen() int {
+	if g.set.Hand {
+		return g.zugNr
+	}
 	now := time.Now()
 	if g.paused {
 		now = g.pausedAt
@@ -517,6 +660,13 @@ func (g *Game) werte() {
 			}
 		}
 	case "pferde":
+		if g.mitChips() {
+			gewinn := g.zahleAus(it.Correct)
+			for id, e := range g.einsatz {
+				gib(id, startChips-e+gewinn[id]) // übrige Chips werden Punkte
+			}
+			break
+		}
 		pos := g.rennen[len(g.rennen)-1].Pos
 		zweiter := 0
 		for i, p := range pos {
@@ -585,7 +735,7 @@ func (g *Game) rang() []rangE {
 	var r []rangE
 	for id, a := range g.answers {
 		switch it.Game {
-		case "schaetzen":
+		case "schaetzen", "mass":
 			r = append(r, rangE{id, a.V, math.Abs(a.V - it.Value)})
 		case "reaktion":
 			if a.V >= 0 {
@@ -607,6 +757,21 @@ func (g *Game) rang() []rangE {
 }
 
 func (g *Game) weiter() {
+	if g.phase == "race" && g.set.Hand {
+		if time.Since(g.zugAb) < 600*time.Millisecond {
+			return // doppeltes Tippen deckt nicht zwei Karten auf
+		}
+		g.zugAb = time.Now()
+		if g.mitChips() {
+			for _, p := range g.zoegernde() {
+				g.raus[p.ID] = true
+			}
+		}
+		if g.zugNr < len(g.rennen) {
+			g.zugNr++
+			return
+		}
+	}
 	auto := func(d time.Duration) time.Duration {
 		if g.set.Auto {
 			return d
@@ -620,7 +785,18 @@ func (g *Game) weiter() {
 		if g.phase == "play" && g.items[g.idx].Game == "pferde" {
 			g.rennen = macheRennen()
 			g.items[g.idx].Correct = g.rennen[len(g.rennen)-1].Farbe
-			g.wechsel("race", time.Duration(len(g.rennen))*zugDauer+3*time.Second)
+			g.zugNr = 0
+			g.einsatz, g.raus = map[int]int{}, map[int]bool{}
+			if g.mitChips() {
+				for id := range g.answers {
+					g.einsatz[id] = grundEinsatz
+				}
+			}
+			if g.set.Hand {
+				g.wechsel("race", 0)
+			} else {
+				g.wechsel("race", time.Duration(len(g.rennen))*zugDauer+3*time.Second)
+			}
 			return
 		}
 		g.werte()
@@ -729,9 +905,32 @@ func (g *Game) gemeinsam() M {
 		m["game"], m["nr"], m["von"] = it.Game, g.idx+1, len(g.items)
 		if g.phase == "race" {
 			m["opts"], m["zuege"], m["etappen"] = it.Opts, g.rennen[:g.gelaufen()], etappen
+			if g.set.Hand {
+				m["offen"] = g.set.Offen
+				m["knopf"] = "Zur Auswertung"
+				if n := g.gelaufen(); n < len(g.rennen) {
+					m["knopf"] = "Nächste Karte aufdecken"
+					if g.rennen[n].Seite >= 0 {
+						m["knopf"] = "Seitenkarte aufdecken!"
+					}
+				}
+				if g.mitChips() {
+					m["chips"], m["pot"], m["max"], m["hoch"] = true, g.pot(), g.hoechster(), g.erhoehbar()
+					switch z := g.zoegernde(); len(z) {
+					case 0:
+					case 1:
+						m["knopf"] = "Weiter (" + z[0].Name + " steigt aus)"
+					default:
+						m["knopf"] = fmt.Sprintf("Weiter (%d steigen aus)", len(z))
+					}
+				}
+			}
 		}
 		if g.phase == "play" || g.phase == "reveal" {
 			m["q"], m["opts"], m["unit"] = it.Q, it.Opts, it.Unit
+			if it.Art != "" {
+				m["art"], m["a"], m["b"] = it.Art, it.A, it.B
+			}
 			if g.phase == "play" && !g.goAt.IsZero() {
 				m["goIn"] = time.Until(g.goAt).Milliseconds()
 			}
@@ -881,6 +1080,45 @@ func (g *Game) routen() http.Handler {
 		antwort(w, M{"token": in.Token})
 	})
 
+	mux.HandleFunc("/api/einsatz", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Token, Art string
+			Step, N    int
+		}
+		if !lies(w, r, &in) {
+			return
+		}
+		g.mu.Lock()
+		defer g.mu.Unlock()
+		p := g.players[in.Token]
+		if p == nil {
+			fehler(w, 401, "Nicht angemeldet")
+			return
+		}
+		p.Seen = time.Now()
+		if g.phase != "race" || in.Step != g.step || g.paused || !g.mitChips() || g.einsatz[p.ID] == 0 || g.raus[p.ID] {
+			fehler(w, 409, "Das geht gerade nicht.")
+			return
+		}
+		switch in.Art {
+		case "mit":
+			g.einsatz[p.ID] = g.hoechster()
+		case "hoch":
+			if !g.erhoehbar() {
+				fehler(w, 409, "Erhöhen ist nicht mehr möglich.")
+				return
+			}
+			if in.N != 100 && in.N != 200 && in.N != startChips {
+				fehler(w, 400, "Ungültiger Einsatz")
+				return
+			}
+			g.einsatz[p.ID] = min(startChips, g.hoechster()+in.N)
+		case "raus":
+			g.raus[p.ID] = true
+		}
+		antwort(w, M{"ok": true})
+	})
+
 	mux.HandleFunc("/api/pin", func(w http.ResponseWriter, r *http.Request) {
 		var in struct{ Pin, Token string }
 		if !lies(w, r, &in) {
@@ -928,6 +1166,11 @@ func (g *Game) routen() http.Handler {
 		m["platz"], m["anzahl"] = g.platz(p), len(g.players)
 		if g.phase == "play" || g.phase == "reveal" || g.phase == "race" {
 			m["texte"] = g.texte[p.ID]
+			if it := g.items[g.idx]; it.Game == "pferde" && g.phase != "play" && g.mitChips() {
+				if e, ok := g.einsatz[p.ID]; ok {
+					m["einsatz"], m["raus"] = e, g.raus[p.ID]
+				}
+			}
 			if a, ok := g.answers[p.ID]; ok {
 				m["mine"] = a.V
 			}
@@ -989,6 +1232,12 @@ func (g *Game) routen() http.Handler {
 			}
 			g.texte[p.ID] = append(ts, t)
 			in.V = float64(len(ts) + 1)
+		case "mass":
+			if schon {
+				fehler(w, 409, "Schon geantwortet")
+				return
+			}
+			in.V = math.Round(math.Max(0, math.Min(1000, in.V))*10) / 10
 		case "reaktion":
 			if schon {
 				fehler(w, 409, "Schon geantwortet")
@@ -1022,8 +1271,17 @@ func (g *Game) routen() http.Handler {
 		m := g.gemeinsam()
 		var ps []M
 		for _, p := range g.liste() {
-			_, ok := g.answers[p.ID]
-			ps = append(ps, M{"id": p.ID, "name": p.Name, "emoji": p.Emoji, "score": p.Score, "delta": p.Delta, "host": p.Host, "da": da(p), "ok": ok && g.phase == "play"})
+			a, ok := g.answers[p.ID]
+			x := M{"id": p.ID, "name": p.Name, "emoji": p.Emoji, "score": p.Score, "delta": p.Delta, "host": p.Host, "da": da(p), "ok": ok && g.phase == "play"}
+			if (g.phase == "race" || g.phase == "reveal") && g.items[g.idx].Game == "pferde" {
+				if ok && (g.set.Offen || g.phase == "reveal") {
+					x["wette"] = int(a.V)
+				}
+				if e, da := g.einsatz[p.ID]; da {
+					x["einsatz"], x["raus"], x["offen"] = e, g.raus[p.ID], !g.raus[p.ID] && e < g.hoechster()
+				}
+			}
+			ps = append(ps, x)
 		}
 		m["players"], m["problem"] = ps, g.problem
 		if g.phase == "lobby" {
@@ -1097,7 +1355,7 @@ func (g *Game) routen() http.Handler {
 						wl = append(wl, q)
 					}
 				}
-				g.set = Settings{gs, min(10, max(1, in.Set.Per)), in.Set.Auto, in.Set.DJ, wl}
+				g.set = Settings{gs, min(10, max(1, in.Set.Per)), in.Set.Auto, in.Set.DJ, in.Set.Hand, in.Set.Chips, in.Set.Offen, wl}
 				if g.set.Games == nil {
 					g.set.Games = []string{}
 				}
@@ -1116,6 +1374,8 @@ func (g *Game) routen() http.Handler {
 			}
 			g.pause(false)
 			g.weiter()
+		case "offen":
+			g.set.Offen = in.An
 		case "pause":
 			g.pause(in.An)
 		case "ende":
@@ -1126,6 +1386,9 @@ func (g *Game) routen() http.Handler {
 		case "kick":
 			for t, o := range g.players {
 				if o.ID == in.ID && tv {
+					if _, ok := g.einsatz[o.ID]; ok {
+						g.raus[o.ID] = true
+					}
 					delete(g.players, t)
 				}
 			}
@@ -1176,7 +1439,7 @@ func main() {
 		dir = d
 	}
 	g := &Game{key: zufall(), players: map[string]*Player{}, phase: "lobby", step: 1, used: map[string]bool{}, dir: dir,
-		answers: map[int]Answer{}, set: Settings{alleSpiele, 3, true, true, []string{}}}
+		answers: map[int]Answer{}, set: Settings{alleSpiele, 3, true, true, true, true, false, []string{}}}
 	if k := os.Getenv("PARTY_KEY"); k != "" {
 		g.key = k
 	}
