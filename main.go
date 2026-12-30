@@ -1,0 +1,1230 @@
+// Partyspiel: kleiner Spielserver fürs WLAN. Fernseher = /tv, Handys = /
+package main
+
+import (
+	"crypto/rand"
+	"crypto/subtle"
+	"embed"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"math"
+	mrand "math/rand"
+	"net"
+	"net/http"
+	"net/url"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
+//go:embed web fragen.json
+var eingebaut embed.FS
+
+type Melodie struct {
+	Titel string  `json:"titel"`
+	Tempo float64 `json:"tempo"`
+	Noten string  `json:"noten"`
+}
+type Fragen struct {
+	Quiz       [][]string `json:"quiz"`
+	Schaetzen  [][]any    `json:"schaetzen"`
+	WahrFalsch [][]any    `json:"wahrfalsch"`
+	Emoji      [][]string `json:"emoji"`
+	WerWuerde  []string   `json:"werwuerde"`
+	Wolke      []string   `json:"wolke"`
+	Songs      [][]string `json:"songs"` // Interpret, Titel: spielt der DJ selbst ab
+	Melodien   []Melodie  `json:"melodien"`
+}
+
+type Player struct {
+	ID    int
+	Name  string
+	Emoji string
+	Score int
+	Delta int
+	Seen  time.Time
+	Host  bool
+}
+type Item struct {
+	Game    string
+	First   bool // erste Aufgabe eines Blocks -> Einleitung davor
+	Last    bool // letzte Aufgabe eines Blocks -> Zwischenstand danach
+	Q       string
+	Opts    []string
+	OptIDs  []int
+	Correct int
+	Value   float64
+	Unit    string
+	Info    string
+	Noten   string
+	Tempo   float64
+	Datei   string
+	Song    string // nur DJ-Runden
+	Dur     time.Duration
+}
+type Answer struct {
+	V float64
+	T time.Time
+}
+type Settings struct {
+	Games []string `json:"games"`
+	Per   int      `json:"per"`
+	Auto  bool     `json:"auto"`
+	DJ    bool     `json:"dj"`
+	Wolke []string `json:"wolke"` // eigene Umfragen, haben Vorrang
+}
+
+var alleSpiele = []string{"quiz", "schaetzen", "musik", "wahrfalsch", "emoji", "reaktion", "tippen", "werwuerde", "pferde", "wolke"}
+
+type Game struct {
+	mu       sync.Mutex
+	key      string
+	players  map[string]*Player // Token -> Spieler
+	nextID   int
+	phase    string // lobby intro play (race) reveal board final
+	texte    map[int][]string
+	rennen   []Zug
+	step     int
+	items    []Item
+	idx      int
+	answers  map[int]Answer
+	begin    time.Time
+	end      time.Time
+	goAt     time.Time
+	paused   bool
+	pausedAt time.Time
+	set      Settings
+	used     map[string]bool
+	problem  string
+	dir      string
+	port     int
+	pin      string // nur in der Cloud: schaltet Fernseher und Spielleitung frei
+	extern   string // öffentliche Adresse in der Cloud
+	fehl     int
+	fehlAb   time.Time
+}
+
+func (g *Game) hatDJ() bool {
+	for _, p := range g.players {
+		if p.Host {
+			return true
+		}
+	}
+	return false
+}
+
+func (g *Game) ladeFragen() Fragen {
+	var f Fragen
+	g.problem = ""
+	if b, err := os.ReadFile(filepath.Join(g.dir, "fragen.json")); err == nil {
+		b = []byte(strings.TrimPrefix(string(b), "\ufeff"))
+		if err = json.Unmarshal(b, &f); err == nil {
+			return f
+		}
+		g.problem = "fragen.json hat einen Fehler, die eingebauten Fragen werden benutzt: " + err.Error()
+		f = Fragen{}
+	}
+	b, _ := eingebaut.ReadFile("fragen.json")
+	json.Unmarshal(b, &f)
+	return f
+}
+
+func (g *Game) eigeneMusik() []string {
+	var out []string
+	es, _ := os.ReadDir(filepath.Join(g.dir, "musik"))
+	for _, e := range es {
+		switch strings.ToLower(filepath.Ext(e.Name())) {
+		case ".mp3", ".m4a", ".ogg", ".wav":
+			out = append(out, e.Name())
+		}
+	}
+	return out
+}
+
+func titel(datei string) string { return strings.TrimSuffix(datei, filepath.Ext(datei)) }
+
+// waehle nimmt n Einträge und bevorzugt noch nicht gespielte.
+func (g *Game) waehle(art string, namen []string, n int) []int {
+	var frisch []int
+	for i, s := range namen {
+		if !g.used[art+s] {
+			frisch = append(frisch, i)
+		}
+	}
+	if len(frisch) < n {
+		for _, s := range namen {
+			delete(g.used, art+s)
+		}
+		frisch = mrand.Perm(len(namen))
+	}
+	mrand.Shuffle(len(frisch), func(a, b int) { frisch[a], frisch[b] = frisch[b], frisch[a] })
+	if len(frisch) > n {
+		frisch = frisch[:n]
+	}
+	for _, i := range frisch {
+		g.used[art+namen[i]] = true
+	}
+	return frisch
+}
+
+func mische(richtig string, falsch []string) ([]string, int) {
+	o := append([]string{richtig}, falsch...)
+	p := mrand.Perm(len(o))
+	r, c := make([]string, len(o)), 0
+	for i, j := range p {
+		r[i] = o[j]
+		if j == 0 {
+			c = i
+		}
+	}
+	return r, c
+}
+
+func andere(namen []string, ausser, n int) []string {
+	var r []string
+	for _, i := range mrand.Perm(len(namen)) {
+		if i != ausser && namen[i] != namen[ausser] && len(r) < n {
+			r = append(r, namen[i])
+		}
+	}
+	return r
+}
+
+func (g *Game) baue() []Item {
+	f := g.ladeFragen()
+	n := g.set.Per
+	var out []Item
+	order := append([]string{}, g.set.Games...)
+	mrand.Shuffle(len(order), func(a, b int) { order[a], order[b] = order[b], order[a] })
+	for _, s := range order {
+		var bl []Item
+		switch s {
+		case "quiz", "emoji":
+			var src [][]string
+			for _, q := range map[string][][]string{"quiz": f.Quiz, "emoji": f.Emoji}[s] {
+				if len(q) >= 3 {
+					src = append(src, q)
+				}
+			}
+			namen := make([]string, len(src))
+			for i, q := range src {
+				namen[i] = q[0]
+			}
+			for _, i := range g.waehle(s, namen, n) {
+				o, c := mische(src[i][1], src[i][2:])
+				bl = append(bl, Item{Q: src[i][0], Opts: o, Correct: c, Dur: 20 * time.Second})
+			}
+		case "schaetzen":
+			var namen []string
+			var its []Item
+			for _, q := range f.Schaetzen {
+				if len(q) < 2 {
+					continue
+				}
+				t, a := q[0].(string)
+				v, b := q[1].(float64)
+				if !a || !b {
+					continue
+				}
+				u := ""
+				if len(q) > 2 {
+					u, _ = q[2].(string)
+				}
+				namen = append(namen, t)
+				its = append(its, Item{Q: t, Value: v, Unit: u, Dur: 30 * time.Second})
+			}
+			for _, i := range g.waehle(s, namen, n) {
+				bl = append(bl, its[i])
+			}
+		case "wahrfalsch":
+			var namen []string
+			var its []Item
+			for _, q := range f.WahrFalsch {
+				if len(q) < 2 {
+					continue
+				}
+				t, a := q[0].(string)
+				v, b := q[1].(bool)
+				if !a || !b {
+					continue
+				}
+				c, info := 1, ""
+				if v {
+					c = 0
+				}
+				if len(q) > 2 {
+					info, _ = q[2].(string)
+				}
+				namen = append(namen, t)
+				its = append(its, Item{Q: t, Opts: []string{"Wahr", "Falsch"}, Correct: c, Info: info, Dur: 14 * time.Second})
+			}
+			for _, i := range g.waehle(s, namen, n) {
+				bl = append(bl, its[i])
+			}
+		case "musik":
+			if g.set.DJ && g.hatDJ() && len(f.Songs) >= 4 {
+				var t []string
+				for _, x := range f.Songs {
+					if len(x) >= 2 {
+						t = append(t, x[0]+" – "+x[1])
+					}
+				}
+				for _, i := range g.waehle("dj", t, n) {
+					o, c := mische(t[i], andere(t, i, 3))
+					bl = append(bl, Item{Q: "Welcher Song ist das?", Opts: o, Correct: c, Song: t[i], Dur: 30 * time.Second})
+				}
+			} else if eig := g.eigeneMusik(); len(eig) >= 4 {
+				t := make([]string, len(eig))
+				for i, d := range eig {
+					t[i] = titel(d)
+				}
+				for _, i := range g.waehle(s, t, n) {
+					o, c := mische(t[i], andere(t, i, 3))
+					bl = append(bl, Item{Q: "Welcher Song ist das?", Opts: o, Correct: c, Datei: eig[i], Dur: 22 * time.Second})
+				}
+			} else {
+				t := make([]string, len(f.Melodien))
+				for i, m := range f.Melodien {
+					t[i] = m.Titel
+				}
+				for _, i := range g.waehle(s, t, n) {
+					o, c := mische(t[i], andere(t, i, 3))
+					bl = append(bl, Item{Q: "Welche Melodie ist das?", Opts: o, Correct: c, Noten: f.Melodien[i].Noten, Tempo: f.Melodien[i].Tempo, Dur: 22 * time.Second})
+				}
+			}
+		case "werwuerde":
+			if len(g.players) < 3 {
+				continue
+			}
+			for _, i := range g.waehle(s, f.WerWuerde, n) {
+				bl = append(bl, Item{Q: f.WerWuerde[i], Dur: 22 * time.Second})
+			}
+		case "reaktion":
+			for i := 0; i < (n+1)/2; i++ {
+				bl = append(bl, Item{Q: "Warte auf Grün, dann sofort tippen!"})
+			}
+		case "pferde":
+			for i := 0; i < (n+3)/4; i++ {
+				bl = append(bl, Item{Q: "Welches Pferd gewinnt?", Opts: []string{"Pik", "Herz", "Karo", "Kreuz"}, Dur: 20 * time.Second})
+			}
+		case "wolke":
+			fr := g.set.Wolke
+			if len(fr) == 0 {
+				for _, i := range g.waehle(s, f.Wolke, (n+3)/4) {
+					fr = append(fr, f.Wolke[i])
+				}
+			}
+			for _, q := range fr {
+				bl = append(bl, Item{Q: q, Dur: 45 * time.Second})
+			}
+		case "tippen":
+			bl = append(bl, Item{Q: "Tippe so schnell du kannst!"})
+		}
+		for i := range bl {
+			bl[i].Game = s
+			bl[i].First = i == 0
+			bl[i].Last = i == len(bl)-1
+		}
+		out = append(out, bl...)
+	}
+	return out
+}
+
+// Pferderennen: Asse sind die Pferde, der Rest ist der Stapel.
+const etappen = 6
+const zugDauer = 1600 * time.Millisecond
+
+var farben = []string{"♠", "♥", "♦", "♣"}
+
+type Zug struct {
+	Seite int    `json:"seite"` // -1 = Karte vom Stapel, sonst Nummer der Seitenkarte
+	Karte string `json:"karte"`
+	Farbe int    `json:"farbe"`
+	Pos   [4]int `json:"pos"`
+}
+
+func macheRennen() []Zug {
+	type karte struct {
+		n string
+		f int
+	}
+	var st []karte
+	for f := range farben {
+		for _, n := range []string{"2", "3", "4", "5", "6", "7", "8", "9", "10", "B", "D", "K"} {
+			st = append(st, karte{n, f})
+		}
+	}
+	mrand.Shuffle(len(st), func(a, b int) { st[a], st[b] = st[b], st[a] })
+	seite, stapel := st[:etappen], st[etappen:]
+	var pos [4]int
+	var out []Zug
+	offen := 0
+	for i := 0; ; i++ {
+		k := stapel[i%len(stapel)]
+		pos[k.f]++
+		out = append(out, Zug{-1, k.n + farben[k.f], k.f, pos})
+		if pos[k.f] > etappen {
+			return out
+		}
+		// Erreicht ein Pferd als erstes eine neue Etappe, wird deren Seitenkarte
+		// aufgedeckt: Das Pferd dieser Farbe geht einen Schritt zurück.
+		if pos[k.f] > offen {
+			s := seite[offen]
+			pos[s.f] = max(0, pos[s.f]-1)
+			out = append(out, Zug{offen, s.n + farben[s.f], s.f, pos})
+			offen++
+		}
+	}
+}
+
+func (g *Game) gelaufen() int {
+	now := time.Now()
+	if g.paused {
+		now = g.pausedAt
+	}
+	return min(len(g.rennen), int(now.Sub(g.begin)/zugDauer))
+}
+
+type Wort struct {
+	T string `json:"t"`
+	N int    `json:"n"`
+}
+
+func (g *Game) wolke() []Wort {
+	ids := make([]int, 0, len(g.texte))
+	for id := range g.texte {
+		ids = append(ids, id)
+	}
+	sort.Ints(ids)
+	var out []Wort
+	idx := map[string]int{}
+	for _, id := range ids {
+		for _, t := range g.texte[id] {
+			k := strings.ToLower(t)
+			if i, ok := idx[k]; ok {
+				out[i].N++
+			} else {
+				idx[k] = len(out)
+				out = append(out, Wort{t, 1})
+			}
+		}
+	}
+	return out
+}
+
+func (g *Game) wechsel(phase string, d time.Duration) {
+	g.phase = phase
+	g.step++
+	g.begin = time.Now()
+	g.end = time.Time{}
+	if d > 0 {
+		g.end = g.begin.Add(d)
+	}
+}
+
+func (g *Game) zeige() {
+	if g.items[g.idx].First {
+		g.wechsel("intro", 6*time.Second)
+	} else {
+		g.spiele()
+	}
+}
+
+func (g *Game) spiele() {
+	it := &g.items[g.idx]
+	if it.Song != "" && g.phase != "dj" {
+		g.wechsel("dj", 0) // wartet, bis der DJ den Song gestartet hat
+		return
+	}
+	g.answers, g.texte = map[int]Answer{}, map[int][]string{}
+	d := it.Dur
+	g.goAt = time.Time{}
+	switch it.Game {
+	case "reaktion":
+		w := time.Duration(3000+mrand.Intn(5000)) * time.Millisecond
+		g.goAt = time.Now().Add(w)
+		d = w + 4*time.Second
+	case "tippen":
+		g.goAt = time.Now().Add(4 * time.Second)
+		d = 13500 * time.Millisecond // 8 s tippen + kurze Nachlaufzeit fürs WLAN
+	case "werwuerde":
+		it.Opts, it.OptIDs = nil, nil
+		for _, p := range g.liste() {
+			it.Opts = append(it.Opts, p.Emoji+" "+p.Name)
+			it.OptIDs = append(it.OptIDs, p.ID)
+		}
+	}
+	g.wechsel("play", d)
+}
+
+func (g *Game) liste() []*Player {
+	l := make([]*Player, 0, len(g.players))
+	for _, p := range g.players {
+		l = append(l, p)
+	}
+	sort.Slice(l, func(a, b int) bool { return l[a].ID < l[b].ID })
+	return l
+}
+
+func (g *Game) byID(id int) *Player {
+	for _, p := range g.players {
+		if p.ID == id {
+			return p
+		}
+	}
+	return nil
+}
+
+func da(p *Player) bool { return time.Since(p.Seen) < 6*time.Second }
+
+func (g *Game) werte() {
+	it := g.items[g.idx]
+	for _, p := range g.players {
+		p.Delta = 0
+	}
+	gib := func(id, pts int) {
+		if p := g.byID(id); p != nil {
+			p.Delta = pts
+			p.Score += pts
+		}
+	}
+	switch it.Game {
+	case "quiz", "emoji", "musik", "wahrfalsch":
+		tot := g.end.Sub(g.begin).Seconds()
+		if tot <= 0 {
+			tot = 1
+		}
+		for id, a := range g.answers {
+			if int(a.V) == it.Correct {
+				r := 1 - a.T.Sub(g.begin).Seconds()/tot
+				gib(id, 500+int(500*math.Max(0, math.Min(1, r))))
+			}
+		}
+		if it.Song != "" {
+			for _, p := range g.liste() {
+				if p.Host {
+					gib(p.ID, 500)
+				}
+			}
+		}
+	case "pferde":
+		pos := g.rennen[len(g.rennen)-1].Pos
+		zweiter := 0
+		for i, p := range pos {
+			if i != it.Correct {
+				zweiter = max(zweiter, p)
+			}
+		}
+		for id, a := range g.answers {
+			if int(a.V) == it.Correct {
+				gib(id, 1000)
+			} else if pos[int(a.V)] == zweiter {
+				gib(id, 300)
+			}
+		}
+	case "wolke":
+		n := map[string]int{}
+		for _, w := range g.wolke() {
+			n[strings.ToLower(w.T)] = w.N
+		}
+		for id, ts := range g.texte {
+			pts := 0
+			for _, t := range ts {
+				if n[strings.ToLower(t)] > 1 {
+					pts += 200
+				}
+			}
+			gib(id, pts)
+		}
+	case "werwuerde":
+		cnt := map[int]int{}
+		best := 0
+		for _, a := range g.answers {
+			cnt[int(a.V)]++
+			best = max(best, cnt[int(a.V)])
+		}
+		for id, a := range g.answers {
+			if cnt[int(a.V)] == best {
+				gib(id, 400)
+			}
+		}
+	default: // Rangliste: der Beste bekommt 1000, der Letzte 100
+		r := g.rang()
+		n := len(r)
+		platz := 0
+		for i, x := range r {
+			if i > 0 && x.d != r[i-1].d {
+				platz = i
+			}
+			pts := 1000
+			if n > 1 {
+				pts = 1000 - 900*platz/(n-1)
+			}
+			gib(x.id, pts)
+		}
+	}
+}
+
+type rangE struct {
+	id int
+	v  float64
+	d  float64
+}
+
+func (g *Game) rang() []rangE {
+	it := g.items[g.idx]
+	var r []rangE
+	for id, a := range g.answers {
+		switch it.Game {
+		case "schaetzen":
+			r = append(r, rangE{id, a.V, math.Abs(a.V - it.Value)})
+		case "reaktion":
+			if a.V >= 0 {
+				r = append(r, rangE{id, a.V, a.V})
+			}
+		case "tippen":
+			if a.V > 0 {
+				r = append(r, rangE{id, a.V, -a.V})
+			}
+		}
+	}
+	sort.Slice(r, func(a, b int) bool {
+		if r[a].d != r[b].d {
+			return r[a].d < r[b].d
+		}
+		return r[a].id < r[b].id
+	})
+	return r
+}
+
+func (g *Game) weiter() {
+	auto := func(d time.Duration) time.Duration {
+		if g.set.Auto {
+			return d
+		}
+		return 0
+	}
+	switch g.phase {
+	case "intro", "dj":
+		g.spiele()
+	case "play", "race":
+		if g.phase == "play" && g.items[g.idx].Game == "pferde" {
+			g.rennen = macheRennen()
+			g.items[g.idx].Correct = g.rennen[len(g.rennen)-1].Farbe
+			g.wechsel("race", time.Duration(len(g.rennen))*zugDauer+3*time.Second)
+			return
+		}
+		g.werte()
+		g.wechsel("reveal", auto(9*time.Second))
+	case "reveal":
+		if g.idx == len(g.items)-1 {
+			g.wechsel("final", 0)
+		} else if g.items[g.idx].Last {
+			g.wechsel("board", auto(9*time.Second))
+		} else {
+			g.idx++
+			g.zeige()
+		}
+	case "board":
+		g.idx++
+		g.zeige()
+	case "final":
+		g.wechsel("lobby", 0)
+	}
+}
+
+func (g *Game) pause(an bool) {
+	if an == g.paused || g.phase == "lobby" || g.phase == "final" {
+		return
+	}
+	if an {
+		if g.phase == "play" && !g.goAt.IsZero() {
+			return // Reaktion/Tippen laufen in Echtzeit auf den Handys
+		}
+		g.paused, g.pausedAt = true, time.Now()
+		return
+	}
+	d := time.Since(g.pausedAt)
+	g.paused = false
+	g.begin = g.begin.Add(d)
+	if !g.end.IsZero() {
+		g.end = g.end.Add(d)
+	}
+	for id, a := range g.answers {
+		a.T = a.T.Add(d)
+		g.answers[id] = a
+	}
+}
+
+func (g *Game) tick() {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.paused {
+		return
+	}
+	if g.phase == "play" && g.items[g.idx].Game != "tippen" {
+		n, alle := 0, true
+		for _, p := range g.players {
+			if a, ok := g.answers[p.ID]; ok && (g.items[g.idx].Game != "wolke" || a.V >= 3) {
+				n++
+			} else if da(p) && !(p.Host && g.items[g.idx].Song != "") {
+				alle = false
+			}
+		}
+		if n > 0 && alle && time.Since(g.begin) > 1500*time.Millisecond {
+			g.weiter()
+			return
+		}
+	}
+	if !g.end.IsZero() && time.Now().After(g.end) {
+		g.weiter()
+	}
+}
+
+func (g *Game) start() string {
+	if len(g.players) == 0 {
+		return "Es ist noch niemand dabei."
+	}
+	it := g.baue()
+	if len(it) == 0 {
+		return "Bitte mindestens ein Spiel auswählen. „Wer würde eher“ braucht drei Leute."
+	}
+	for _, p := range g.players {
+		p.Score, p.Delta = 0, 0
+	}
+	g.items, g.idx, g.paused = it, 0, false
+	g.zeige()
+	return ""
+}
+
+func (g *Game) rest() (int64, int64) {
+	now := time.Now()
+	if g.paused {
+		now = g.pausedAt
+	}
+	r, tot := int64(-1), int64(0)
+	if !g.end.IsZero() {
+		r = max(0, g.end.Sub(now).Milliseconds())
+		tot = g.end.Sub(g.begin).Milliseconds()
+	}
+	return r, tot
+}
+
+type M map[string]any
+
+func (g *Game) gemeinsam() M {
+	r, tot := g.rest()
+	m := M{"phase": g.phase, "step": g.step, "rest": r, "total": tot, "paused": g.paused, "set": g.set}
+	if g.phase != "lobby" && g.phase != "final" {
+		it := g.items[g.idx]
+		m["game"], m["nr"], m["von"] = it.Game, g.idx+1, len(g.items)
+		if g.phase == "race" {
+			m["opts"], m["zuege"], m["etappen"] = it.Opts, g.rennen[:g.gelaufen()], etappen
+		}
+		if g.phase == "play" || g.phase == "reveal" {
+			m["q"], m["opts"], m["unit"] = it.Q, it.Opts, it.Unit
+			if g.phase == "play" && !g.goAt.IsZero() {
+				m["goIn"] = time.Until(g.goAt).Milliseconds()
+			}
+		}
+	}
+	return m
+}
+
+func (g *Game) platz(p *Player) int {
+	n := 1
+	for _, o := range g.players {
+		if o.Score > p.Score {
+			n++
+		}
+	}
+	return n
+}
+
+func (g *Game) loesung(it Item) M {
+	m := M{"correct": it.Correct, "value": it.Value, "info": it.Info}
+	if it.Game == "werwuerde" {
+		st := make([]int, len(it.Opts))
+		for _, a := range g.answers {
+			if i := int(a.V); i >= 0 && i < len(st) {
+				st[i]++
+			}
+		}
+		m["stimmen"] = st
+	}
+	return m
+}
+
+func adressen(port int) []string {
+	var out []string
+	seen := map[string]bool{}
+	add := func(ip net.IP) {
+		ip = ip.To4()
+		if ip == nil || ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsUnspecified() || seen[ip.String()] {
+			return
+		}
+		seen[ip.String()] = true
+		out = append(out, fmt.Sprintf("http://%s:%d", ip, port))
+	}
+	// Adresse der Standardroute zuerst (es wird dabei nichts gesendet)
+	if c, err := net.Dial("udp4", "192.0.2.1:9"); err == nil {
+		add(c.LocalAddr().(*net.UDPAddr).IP)
+		c.Close()
+	}
+	as, _ := net.InterfaceAddrs()
+	for _, a := range as {
+		if n, ok := a.(*net.IPNet); ok {
+			add(n.IP)
+		}
+	}
+	return out
+}
+
+func antwort(w http.ResponseWriter, v any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	json.NewEncoder(w).Encode(v)
+}
+func fehler(w http.ResponseWriter, code int, s string) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(code)
+	json.NewEncoder(w).Encode(M{"error": s})
+}
+func lies(w http.ResponseWriter, r *http.Request, v any) bool {
+	if r.Method != "POST" || !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
+		fehler(w, 400, "Ungültige Anfrage")
+		return false
+	}
+	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192)).Decode(v) != nil {
+		fehler(w, 400, "Ungültige Anfrage")
+		return false
+	}
+	return true
+}
+func kuerze(s string, n int) string {
+	s = strings.Join(strings.Fields(s), " ")
+	r := []rune(s)
+	if len(r) > n {
+		r = r[:n]
+	}
+	return strings.TrimSpace(string(r))
+}
+func zufall() string {
+	b := make([]byte, 12)
+	rand.Read(b)
+	return hex.EncodeToString(b)
+}
+
+func (g *Game) routen() http.Handler {
+	mux := http.NewServeMux()
+	var web fs.FS
+	web, _ = fs.Sub(eingebaut, "web")
+	if st, err := os.Stat(filepath.Join(g.dir, "web")); err == nil && st.IsDir() {
+		web = os.DirFS(filepath.Join(g.dir, "web"))
+	}
+	seite := func(n string) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Cache-Control", "no-store")
+			http.ServeFileFS(w, r, web, n)
+		}
+	}
+	mux.HandleFunc("/{$}", seite("handy.html"))
+	mux.HandleFunc("/tv", seite("tv.html"))
+	mux.HandleFunc("/qrcode.js", seite("qrcode.js"))
+
+	mux.HandleFunc("/api/join", func(w http.ResponseWriter, r *http.Request) {
+		var in struct{ Token, Name, Emoji string }
+		if !lies(w, r, &in) {
+			return
+		}
+		name, em := kuerze(in.Name, 14), kuerze(in.Emoji, 8)
+		if name == "" {
+			fehler(w, 400, "Bitte gib einen Namen ein.")
+			return
+		}
+		g.mu.Lock()
+		defer g.mu.Unlock()
+		p := g.players[in.Token]
+		if p == nil {
+			if len(g.players) >= 80 {
+				fehler(w, 400, "Die Runde ist voll.")
+				return
+			}
+			in.Token = zufall()
+			g.nextID++
+			p = &Player{ID: g.nextID}
+			g.players[in.Token] = p
+		}
+		basis := name
+		for i := 2; ; i++ {
+			frei := true
+			for _, o := range g.players {
+				if o != p && strings.EqualFold(o.Name, name) {
+					frei = false
+				}
+			}
+			if frei {
+				break
+			}
+			name = basis + " " + strconv.Itoa(i)
+		}
+		p.Name, p.Emoji, p.Seen = name, em, time.Now()
+		antwort(w, M{"token": in.Token})
+	})
+
+	mux.HandleFunc("/api/pin", func(w http.ResponseWriter, r *http.Request) {
+		var in struct{ Pin, Token string }
+		if !lies(w, r, &in) {
+			return
+		}
+		g.mu.Lock()
+		defer g.mu.Unlock()
+		if time.Since(g.fehlAb) > time.Minute {
+			g.fehl, g.fehlAb = 0, time.Now()
+		}
+		if g.pin == "" || g.fehl >= 8 {
+			fehler(w, 429, "Zu viele Versuche. Bitte eine Minute warten.")
+			return
+		}
+		if subtle.ConstantTimeCompare([]byte(strings.TrimSpace(in.Pin)), []byte(g.pin)) != 1 {
+			g.fehl++
+			fehler(w, 403, "Die PIN stimmt nicht.")
+			return
+		}
+		if in.Token != "" {
+			if p := g.players[in.Token]; p != nil {
+				p.Host = true
+			}
+			antwort(w, M{"ok": true})
+			return
+		}
+		antwort(w, M{"key": g.key})
+	})
+
+	mux.HandleFunc("/api/me", func(w http.ResponseWriter, r *http.Request) {
+		g.mu.Lock()
+		defer g.mu.Unlock()
+		p := g.players[r.Header.Get("X-Token")]
+		if p == nil {
+			fehler(w, 401, "Nicht angemeldet")
+			return
+		}
+		p.Seen = time.Now()
+		m := g.gemeinsam()
+		m["name"], m["emoji"], m["score"], m["delta"], m["host"] = p.Name, p.Emoji, p.Score, p.Delta, p.Host
+		m["pin"] = g.pin != ""
+		if p.Host && (g.phase == "dj" || g.phase == "play") {
+			m["song"] = g.items[g.idx].Song
+		}
+		m["platz"], m["anzahl"] = g.platz(p), len(g.players)
+		if g.phase == "play" || g.phase == "reveal" || g.phase == "race" {
+			m["texte"] = g.texte[p.ID]
+			if a, ok := g.answers[p.ID]; ok {
+				m["mine"] = a.V
+			}
+		}
+		if g.phase == "reveal" {
+			m["loesung"] = g.loesung(g.items[g.idx])
+		}
+		antwort(w, m)
+	})
+
+	mux.HandleFunc("/api/answer", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Token string
+			Step  int
+			V     float64
+			Text  string
+		}
+		if !lies(w, r, &in) {
+			return
+		}
+		g.mu.Lock()
+		defer g.mu.Unlock()
+		p := g.players[in.Token]
+		if p == nil {
+			fehler(w, 401, "Nicht angemeldet")
+			return
+		}
+		p.Seen = time.Now()
+		if g.phase != "play" || in.Step != g.step || g.paused {
+			fehler(w, 409, "Zu spät")
+			return
+		}
+		it := g.items[g.idx]
+		if it.Song != "" && p.Host {
+			fehler(w, 409, "Schon geantwortet")
+			return
+		}
+		_, schon := g.answers[p.ID]
+		switch it.Game {
+		case "tippen":
+			if time.Now().Before(g.goAt) || in.V < g.answers[p.ID].V {
+				antwort(w, M{"ok": true})
+				return
+			}
+			in.V = math.Min(250, math.Floor(in.V))
+		case "schaetzen":
+		case "wolke":
+			t := kuerze(in.Text, 24)
+			ts := g.texte[p.ID]
+			if t == "" || len(ts) >= 3 {
+				fehler(w, 400, "Das geht nicht")
+				return
+			}
+			for _, x := range ts {
+				if strings.EqualFold(x, t) {
+					fehler(w, 400, "Das hast du schon geschrieben")
+					return
+				}
+			}
+			g.texte[p.ID] = append(ts, t)
+			in.V = float64(len(ts) + 1)
+		case "reaktion":
+			if schon {
+				fehler(w, 409, "Schon geantwortet")
+				return
+			}
+			if in.V >= 0 && time.Now().Before(g.goAt) {
+				in.V = -1
+			}
+		default:
+			if schon {
+				fehler(w, 409, "Schon geantwortet")
+				return
+			}
+			if in.V != math.Floor(in.V) || in.V < 0 || int(in.V) >= len(it.Opts) {
+				fehler(w, 400, "Ungültige Antwort")
+				return
+			}
+		}
+		g.answers[p.ID] = Answer{in.V, time.Now()}
+		antwort(w, M{"ok": true})
+	})
+
+	mux.HandleFunc("/api/tv", func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("X-Key") != g.key {
+			w.Header().Set("X-Pin", strconv.FormatBool(g.pin != ""))
+			fehler(w, 401, "Falscher TV-Schlüssel")
+			return
+		}
+		g.mu.Lock()
+		defer g.mu.Unlock()
+		m := g.gemeinsam()
+		var ps []M
+		for _, p := range g.liste() {
+			_, ok := g.answers[p.ID]
+			ps = append(ps, M{"id": p.ID, "name": p.Name, "emoji": p.Emoji, "score": p.Score, "delta": p.Delta, "host": p.Host, "da": da(p), "ok": ok && g.phase == "play"})
+		}
+		m["players"], m["problem"] = ps, g.problem
+		if g.phase == "lobby" {
+			m["urls"], m["songs"], m["cloud"] = adressen(g.port), len(g.eigeneMusik()), g.extern != ""
+			if g.extern != "" {
+				m["urls"] = []string{g.extern}
+			}
+		}
+		if g.phase == "play" || g.phase == "reveal" {
+			it := g.items[g.idx]
+			if it.Game == "wolke" {
+				m["wolke"] = g.wolke()
+			}
+			m["noten"], m["tempo"] = it.Noten, it.Tempo
+			if it.Datei != "" {
+				m["datei"] = "/musik/" + url.PathEscape(it.Datei) + "?key=" + g.key
+			}
+			if g.phase == "reveal" || it.Game == "tippen" {
+				var rs []M
+				for _, x := range g.rang() {
+					rs = append(rs, M{"id": x.id, "v": x.v})
+				}
+				m["rang"] = rs
+			}
+			if g.phase == "reveal" {
+				m["loesung"] = g.loesung(it)
+				v := map[int]float64{}
+				for id, a := range g.answers {
+					v[id] = a.V
+				}
+				m["antworten"] = v
+			}
+		}
+		antwort(w, m)
+	})
+
+	mux.HandleFunc("/api/host", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Key, Token, Action string
+			Text               string
+			ID                 int
+			An                 bool
+			Set                *Settings
+		}
+		if !lies(w, r, &in) {
+			return
+		}
+		g.mu.Lock()
+		defer g.mu.Unlock()
+		tv := in.Key == g.key
+		p := g.players[in.Token]
+		if !tv && (p == nil || !p.Host) {
+			fehler(w, 403, "Nur für die Spielleitung")
+			return
+		}
+		switch in.Action {
+		case "set":
+			if in.Set != nil {
+				var gs []string
+				for _, a := range alleSpiele {
+					for _, s := range in.Set.Games {
+						if s == a {
+							gs = append(gs, a)
+							break
+						}
+					}
+				}
+				wl := []string{}
+				for _, q := range in.Set.Wolke {
+					if q = kuerze(q, 120); q != "" && len(wl) < 10 {
+						wl = append(wl, q)
+					}
+				}
+				g.set = Settings{gs, min(10, max(1, in.Set.Per)), in.Set.Auto, in.Set.DJ, wl}
+				if g.set.Games == nil {
+					g.set.Games = []string{}
+				}
+			}
+		case "start":
+			if g.phase != "lobby" {
+				break
+			}
+			if e := g.start(); e != "" {
+				fehler(w, 400, e)
+				return
+			}
+		case "next":
+			if g.phase == "lobby" || (in.ID != 0 && in.ID != g.step) {
+				break // ID = erwarteter Schritt, verhindert doppeltes Weiterschalten
+			}
+			g.pause(false)
+			g.weiter()
+		case "pause":
+			g.pause(in.An)
+		case "ende":
+			if g.phase != "lobby" {
+				g.paused = false
+				g.wechsel("lobby", 0)
+			}
+		case "kick":
+			for t, o := range g.players {
+				if o.ID == in.ID && tv {
+					delete(g.players, t)
+				}
+			}
+		case "wort": // Begriff aus der Wortwolke entfernen
+			for id, ts := range g.texte {
+				neu := []string{}
+				for _, t := range ts {
+					if !strings.EqualFold(t, in.Text) {
+						neu = append(neu, t)
+					}
+				}
+				g.texte[id] = neu
+			}
+		case "krone":
+			if o := g.byID(in.ID); o != nil && tv {
+				o.Host = !o.Host
+			}
+		}
+		antwort(w, M{"ok": true})
+	})
+
+	mux.HandleFunc("/musik/{datei}", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("key") != g.key {
+			http.NotFound(w, r)
+			return
+		}
+		for _, d := range g.eigeneMusik() { // nur Dateien aus der Liste
+			if d == r.PathValue("datei") {
+				http.ServeFile(w, r, filepath.Join(g.dir, "musik", d))
+				return
+			}
+		}
+		http.NotFound(w, r)
+	})
+	return mux
+}
+
+func (g *Game) uhr() {
+	for range time.Tick(100 * time.Millisecond) {
+		g.tick()
+	}
+}
+
+func main() {
+	exe, _ := os.Executable()
+	dir := filepath.Dir(exe)
+	if d := os.Getenv("PARTY_DIR"); d != "" {
+		dir = d
+	}
+	g := &Game{key: zufall(), players: map[string]*Player{}, phase: "lobby", step: 1, used: map[string]bool{}, dir: dir,
+		answers: map[int]Answer{}, set: Settings{alleSpiele, 3, true, true, []string{}}}
+	if k := os.Getenv("PARTY_KEY"); k != "" {
+		g.key = k
+	}
+	if p, e := strconv.Atoi(os.Getenv("PORT")); e == nil {
+		// Cloud-Betrieb (z. B. Render): Port und Adresse kommen vom Anbieter.
+		g.port, g.extern, g.pin = p, strings.TrimSuffix(os.Getenv("RENDER_EXTERNAL_URL"), "/"), os.Getenv("TV_PIN")
+		if g.pin == "" {
+			var b [4]byte
+			rand.Read(b[:])
+			g.pin = fmt.Sprintf("%06d", binary.BigEndian.Uint32(b[:])%1000000)
+			fmt.Println("TV_PIN ist nicht gesetzt. PIN bis zum nächsten Neustart:", g.pin)
+		}
+		go g.uhr()
+		srv := &http.Server{Addr: fmt.Sprintf(":%d", p), Handler: g.routen(), ReadHeaderTimeout: 10 * time.Second}
+		fmt.Println(srv.ListenAndServe())
+		os.Exit(1)
+	}
+	var ln net.Listener
+	var err error
+	for g.port = 8080; g.port < 8100; g.port++ {
+		if ln, err = net.Listen("tcp4", fmt.Sprintf("0.0.0.0:%d", g.port)); err == nil {
+			break
+		}
+	}
+	if err != nil {
+		fmt.Println("Konnte nicht starten:", err)
+		fmt.Println("Enter drücken zum Schließen.")
+		fmt.Scanln()
+		return
+	}
+	tv := fmt.Sprintf("http://localhost:%d/tv#%s", g.port, g.key)
+	fmt.Println("\n  PARTYSPIEL LÄUFT")
+	fmt.Println("\n  Fernseher-Ansicht (öffnet sich von selbst):\n  " + tv)
+	fmt.Println("\n  Adresse für die Handys:")
+	for _, a := range adressen(g.port) {
+		fmt.Println("  " + a)
+	}
+	fmt.Println("\n  Dieses Fenster offen lassen. Schließen beendet das Spiel.")
+	fmt.Println("  Fragt Windows nach der Firewall: private UND öffentliche Netzwerke zulassen.")
+	if os.Getenv("PARTY_KEY") == "" {
+		switch runtime.GOOS {
+		case "windows":
+			exec.Command("rundll32", "url.dll,FileProtocolHandler", tv).Start()
+		case "darwin":
+			exec.Command("open", tv).Start()
+		}
+	}
+	go g.uhr()
+	srv := &http.Server{Handler: g.routen(), ReadHeaderTimeout: 10 * time.Second}
+	fmt.Println(srv.Serve(ln))
+}

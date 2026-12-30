@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Partyspiel – Fernseher</title>
+<script src="/qrcode.js"></script>
+<style>
+:root{--u:1vw;--gelb:#ffd23f;--nacht:#17153b;--a:#e4344f;--b:#1f6fe0;--c:#b86a00;--d:#13854a}
+@supports (width:min(1px,2px)){:root{--u:min(1vw,1.7778vh)}}
+*{box-sizing:border-box}
+.nogap #app>*+*,.nogap .buehne>*+*,.nogap .links>*+*,.nogap .rechts>*+*{margin-top:calc(1.2*var(--u))}
+.nogap .leute>*,.nogap .zeile>*,.nogap .spiele>*,.nogap .da>*,.nogap .paar>*,.nogap .mini>*,.nogap .podest>*,.nogap .eq>*,.nogap .opt>*,.nogap .renn>*,.nogap .wolke>*,.nogap .pferd>*{margin-right:calc(.7*var(--u))}
+.nogap .leute>*,.nogap .zeile>*,.nogap .spiele>*{margin-bottom:calc(.5*var(--u))}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--nacht);color:#fff;font-family:Bahnschrift,"Segoe UI",system-ui,sans-serif;font-size:calc(1.7*var(--u));line-height:1.25;transition:background .4s}
+#app{height:100%;padding:calc(2.6*var(--u)) calc(3.4*var(--u));display:flex;flex-direction:column;gap:calc(1.6*var(--u))}
+h1{font-size:calc(5.6*var(--u));line-height:1.04;margin:0;font-weight:800;text-wrap:balance}
+h2{font-size:calc(3.9*var(--u));line-height:1.12;margin:0;font-weight:700;text-wrap:balance}
+p{margin:0}
+button,select,input{font:inherit;color:inherit}
+button{border:0;border-radius:calc(.8*var(--u));padding:calc(.7*var(--u)) calc(1.4*var(--u));background:#ffffff24;font-weight:700;cursor:pointer}
+button:hover{background:#ffffff3a}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+.los{background:var(--gelb);color:var(--nacht)}.los:hover{background:#ffe27a}
+.qr{background:#fff;border-radius:calc(1.2*var(--u));padding:calc(1*var(--u));line-height:0}.qr svg{width:100%;height:100%;display:block}
+/* Lobby */
+.lobby{flex:1;display:grid;grid-template-columns:auto 1fr;gap:calc(4*var(--u));min-height:0}
+.links{display:flex;flex-direction:column;gap:calc(1.2*var(--u));width:calc(30*var(--u))}
+.links .qr{width:calc(27*var(--u));height:calc(27*var(--u))}
+.paar{display:flex;gap:calc(1.4*var(--u))}.paar>div{width:calc(16*var(--u))}.paar .qr{width:calc(16*var(--u));height:calc(16*var(--u))}
+.links.zwei{width:calc(34*var(--u))}
+.adr{font-size:calc(1.9*var(--u));font-weight:700;color:var(--gelb);overflow-wrap:anywhere}
+.rechts{display:flex;flex-direction:column;gap:calc(1.8*var(--u));min-width:0;min-height:0}
+.leute{display:flex;flex-wrap:wrap;gap:calc(.8*var(--u));align-content:flex-start;flex:1;overflow:auto;min-height:0}
+.leute button{font-size:calc(1.9*var(--u))}.leute .weg{opacity:.45}
+.spiele{display:flex;flex-wrap:wrap;gap:calc(.6*var(--u))}.spiele button{font-size:calc(1.4*var(--u))}
+.spiele [aria-pressed=true]{background:#fff;color:var(--nacht)}
+.spiele [aria-pressed=false]{opacity:.75}
+.zeile{display:flex;align-items:center;gap:calc(1*var(--u));flex-wrap:wrap}
+/* Spiel */
+.kopf{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:calc(1.9*var(--u))}
+.uhr{font-size:calc(4*var(--u));font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.balken{height:calc(.9*var(--u));border-radius:99px;background:#0000004d;overflow:hidden}.balken i{display:block;height:100%;background:#fff;width:100%;transform-origin:left}
+.buehne{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:calc(2.6*var(--u))}
+.mitte{text-align:center;align-items:center}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:calc(1.3*var(--u))}
+.opt{border-radius:calc(1.2*var(--u));padding:calc(1.5*var(--u)) calc(2*var(--u));font-size:calc(2.6*var(--u));font-weight:700;display:flex;gap:calc(1.4*var(--u));align-items:center;min-height:calc(8*var(--u));box-shadow:0 0 0 calc(.25*var(--u)) #ffffff38}
+.opt b{font-size:calc(3.4*var(--u))}.opt span{flex:1}.opt small{font-size:calc(2.2*var(--u))}
+.o0{background:var(--a)}.o1{background:var(--b)}.o2{background:var(--c)}.o3{background:var(--d)}
+.opt.falsch{opacity:.32}.opt.richtig{box-shadow:0 0 0 calc(.7*var(--u)) #fff}
+.riesig{font-size:calc(13*var(--u));line-height:1.1}.kompakt{gap:calc(1.4*var(--u))}.kompakt .riesig{font-size:calc(9.5*var(--u))}.kompakt .eq{height:calc(6*var(--u))}.kompakt .opt{min-height:calc(7*var(--u));padding-block:calc(1*var(--u))}
+.fuss{display:flex;align-items:center;justify-content:space-between;gap:calc(2*var(--u));min-height:calc(8*var(--u))}
+.da{display:flex;flex-wrap:wrap;gap:calc(.5*var(--u));font-size:calc(2.5*var(--u));max-height:calc(7*var(--u));overflow:hidden}.da span{opacity:.28;filter:grayscale(1)}.da .ok{opacity:1;filter:none}
+.mini{display:flex;align-items:center;gap:calc(1*var(--u));font-size:calc(1.35*var(--u));flex:none}.mini .qr{width:calc(8.5*var(--u));height:calc(8.5*var(--u));padding:calc(.5*var(--u));border-radius:calc(.6*var(--u))}
+table{border-collapse:collapse;width:100%;font-size:calc(2.5*var(--u));font-weight:700}
+td{padding:calc(.45*var(--u)) calc(1*var(--u));border-bottom:1px solid #ffffff33}td:first-child{width:3em}td:last-child,td.z{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.zwei-sp{display:grid;grid-template-columns:1fr 1fr;gap:0 calc(5*var(--u));align-items:start}
+.eq{display:flex;gap:calc(.8*var(--u));align-items:flex-end;height:calc(11*var(--u))}.eq i{width:calc(1.5*var(--u));height:100%;background:#fff;border-radius:99px;transform-origin:bottom;animation:eq .8s ease-in-out infinite alternate}
+@keyframes eq{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+.karte{background:#fff;color:#17153b;border-radius:calc(.7*var(--u));display:grid;place-content:center;font-weight:800;text-align:center;line-height:1}.karte.r{color:#d3213d}
+.karte.zu{background:repeating-linear-gradient(45deg,#a3243b 0 .6vw,#c23a52 .6vw 1.2vw);border:calc(.3*var(--u)) solid #fff}
+.renn{display:flex;gap:calc(3*var(--u));flex:1;min-height:0;align-items:center}
+.stapel{width:calc(15*var(--u));text-align:center;flex:none}.stapel .karte{height:calc(20*var(--u));font-size:calc(6.5*var(--u));margin-bottom:calc(1*var(--u))}
+.bahn{flex:1;position:relative;display:grid;gap:calc(.7*var(--u))}
+.spur{position:relative;height:calc(6.9*var(--u));background:#00000038;border-radius:calc(.8*var(--u))}
+.seiten{position:relative;height:calc(7.4*var(--u))}.seiten .karte{position:absolute;width:calc(5*var(--u));height:calc(7*var(--u));font-size:calc(2.2*var(--u));transform:translateX(-50%)}
+.pferd{position:absolute;top:50%;transform:translate(-50%,-50%);width:calc(9*var(--u));height:calc(6*var(--u));font-size:calc(2.7*var(--u));grid-auto-flow:column;gap:.2em;align-items:center;transition:left .7s cubic-bezier(.3,1.3,.6,1)}.pferd i{font-style:normal;transform:scaleX(-1)}
+.ziel{position:absolute;right:0;top:0;bottom:0;width:12.5%;background:repeating-conic-gradient(#fff3 0 25%,#0003 0 50%) 0 0/calc(2*var(--u)) calc(2*var(--u))}
+.wolke{flex:1;min-height:0;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:.1em .5em;overflow:hidden}.wolke button{background:none;padding:0 .1em;line-height:1.1;font-weight:800}
+.podest{display:flex;align-items:flex-end;justify-content:center;gap:calc(1.6*var(--u))}
+.podest div{width:calc(20*var(--u));border-radius:calc(1.2*var(--u)) calc(1.2*var(--u)) 0 0;background:#ffffff24;padding:calc(1.4*var(--u));text-align:center;font-weight:700;font-size:calc(2.2*var(--u))}
+.podest div:nth-child(2){background:var(--gelb);color:var(--nacht)}.podest .e{font-size:calc(6*var(--u));line-height:1.15;display:block}
+#steuer{position:fixed;right:calc(1.2*var(--u));top:calc(1*var(--u));display:flex;gap:6px;opacity:0;transition:opacity .2s;z-index:5;background:#000a;padding:8px;border-radius:12px}
+body.maus #steuer,#steuer:focus-within{opacity:1}
+#hinweis{position:fixed;left:50%;bottom:calc(2*var(--u));transform:translateX(-50%);background:#fff;color:var(--nacht);padding:.6em 1.2em;border-radius:99px;font-weight:700;z-index:9;max-width:90vw}
+#hinweis:empty{display:none}
+#mitternacht{position:fixed;top:0;right:0;bottom:0;left:0;background:#0b0a24;z-index:8;display:none;place-content:center;text-align:center}
+#mitternacht.an{display:grid}#mitternacht b{font-size:calc(26*var(--u));line-height:1;color:var(--gelb);font-variant-numeric:tabular-nums}
+canvas{position:fixed;top:0;left:0;pointer-events:none;z-index:9}
+dialog{border:0;border-radius:18px;background:#fff;color:var(--nacht);padding:28px;width:min(620px,92vw);font-size:18px}
+dialog::backdrop{background:#000a}dialog label{display:block;margin:14px 0 4px;font-weight:700}
+dialog textarea{font:inherit;color:inherit}dialog input,dialog select,dialog textarea{width:100%;padding:10px;border:2px solid #aab;border-radius:10px;background:#fff}
+dialog button{background:#e6e6f0;padding:10px 18px;border-radius:10px}dialog button:hover{background:#d5d5e6}dialog .los{background:var(--gelb)}
+dialog .zeile{gap:10px;margin-top:20px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div id="app"></div>
+<div id="steuer"><button data-a="next" title="Leertaste">Weiter</button><button data-a="pause" title="P">Pause</button><button data-a="voll" title="F">Vollbild</button><button data-a="ende">Spiel abbrechen</button></div>
+<div id="hinweis" role="status"></div><div id="mitternacht"></div>
+<dialog id="dlg"></dialog>
+<script>
+/* Automatisch für ältere Fernseher-Browser umgewandelt. */
+"use strict";
+var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+const $ = document.getElementById("app"), $h = document.getElementById("hinweis"), dlg = document.getElementById("dlg"), mn = document.getElementById("mitternacht");
+let KEY = location.hash.slice(1);
+const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const zahl = (n) => n.toLocaleString("de-DE", { maximumFractionDigits: 3 });
+const fmt = (v, u) => u === "Jahr" ? String(v) : zahl(v) + (u ? " " + u : "");
+const lade = (k) => {
+  try {
+    return localStorage.getItem(k) || "";
+  } catch (e) {
+    return "";
+  }
+}, merke = (k, v) => {
+  try {
+    localStorage.setItem(k, v);
+  } catch (e) {
+  }
+};
+const G = {
+  quiz: ["Quiz", "Vier Antworten, eine stimmt. Wer schneller ist, bekommt mehr Punkte.", "#4527a0", "🧠"],
+  schaetzen: ["Schätzen", "Keiner weiß es genau. Wer am nächsten dran ist, gewinnt.", "#00566b", "📏"],
+  musik: ["Musik erkennen", "Ohren auf! Welcher Titel ist das?", "#8e1452", "🎵"],
+  wahrfalsch: ["Wahr oder falsch", "Stimmt das wirklich? Entscheide schnell.", "#7a3300", "🤔"],
+  emoji: ["Emoji-Rätsel", "Welcher Film oder welche Redensart steckt dahinter?", "#1b4d2b", "🧩"],
+  reaktion: ["Reaktion", "Warte, bis dein Handy grün wird. Zu früh gibt null Punkte!", "#2b2b38", "⚡"],
+  tippen: ["Tipp-Duell", "Acht Sekunden lang tippen, so schnell du kannst.", "#123f8c", "👆"],
+  werwuerde: ["Wer würde eher?", "Stimmt ab. Punkte gibt es, wenn du bei der Mehrheit liegst.", "#6d1f7a", "👀"],
+  pferde: ["Pferderennen", "Setz auf eine Farbe. Karten vom Stapel treiben dein Pferd an, Seitenkarten werfen es zurück.", "#14532d", "🐎"],
+  wolke: ["Wortwolke", "Schreib bis zu drei Begriffe. Punkte gibt es, wenn andere dasselbe denken.", "#1d3f72", "💬"]
+};
+const SYM = ["♠", "♥", "♦", "♣"], SF = [1, 0, 2, 3];
+let S = null, shown = "", adresse = "", basis = 0, bild = 0;
+(() => {
+  const d = document.createElement("div");
+  d.style.cssText = "display:flex;flex-direction:column;row-gap:1px;position:absolute";
+  d.innerHTML = "<i></i><i></i>";
+  document.body.append(d);
+  if (d.scrollHeight !== 1) document.body.classList.add("nogap");
+  d.remove();
+})();
+let pinDa = false;
+async function pinSenden(p) {
+  const r = await fetch("/api/pin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin: p }) });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error);
+  KEY = j.key;
+  merke("tvpin", p);
+  pinDa = false;
+  shown = "";
+  poll();
+}
+async function pinSeite() {
+  if (pinDa) return;
+  pinDa = true;
+  const alt = lade("tvpin");
+  if (alt) {
+    merke("tvpin", "");
+    try {
+      await pinSenden(alt);
+      return;
+    } catch (e) {
+    }
+  }
+  document.body.style.background = "";
+  $.innerHTML = '<form class="buehne mitte" id="pf"><h1>Partyspiel</h1><h2>Bitte die PIN eingeben</h2><input id="pi" type="tel" autocomplete="off" aria-label="PIN" style="font-size:calc(6*var(--u));width:calc(34*var(--u));text-align:center;color:#17153b;background:#fff;border:0;border-radius:calc(1*var(--u));padding:.2em"><button class="los" style="font-size:calc(3*var(--u))">Fernseher starten</button></form>';
+  document.getElementById("pi").focus();
+  document.getElementById("pf").onsubmit = (e) => {
+    e.preventDefault();
+    ton();
+    pinSenden(document.getElementById("pi").value).catch((x) => meld(x.message || "Das hat nicht geklappt."));
+  };
+}
+async function host(action, x = {}) {
+  const r = await fetch("/api/host", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(__spreadValues({ key: KEY, action }, x)) }).catch(() => null);
+  if (!r) return meld("Der Server antwortet nicht.");
+  if (!r.ok) meld((await r.json()).error);
+  poll();
+}
+let mt;
+function meld(t) {
+  $h.textContent = t;
+  clearTimeout(mt);
+  mt = setTimeout(() => $h.textContent = "", 5e3);
+}
+function qr(t) {
+  const q = qrcode(0, "M");
+  q.addData(t, "Byte");
+  q.make();
+  return '<div class="qr" role="img" aria-label="QR-Code">'.concat(q.createSvgTag({ scalable: true, margin: 0 }), "</div>");
+}
+qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+const wifi = () => {
+  const n = lade("wlan_n"), p = lade("wlan_p");
+  if (!n) return "";
+  const e = (s) => s.replace(/([\\;,:"])/g, "\\$1");
+  return p ? "WIFI:T:WPA;S:".concat(e(n), ";P:").concat(e(p), ";;") : "WIFI:T:nopass;S:".concat(e(n), ";;");
+};
+let ac = null, quellen = [], song = null;
+function ton() {
+  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === "suspended") ac.resume();
+  return ac;
+}
+function still() {
+  quellen.forEach((o) => {
+    try {
+      o.stop();
+    } catch (e) {
+    }
+  });
+  quellen = [];
+  if (song) {
+    song.pause();
+    song = null;
+  }
+}
+const HZ = (n) => {
+  const m = /^([A-G])(#?)(\d)$/.exec(n);
+  if (!m) return 0;
+  const i = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] ? 1 : 0) + 12 * (+m[3] + 1);
+  return 440 * 2 ** ((i - 69) / 12);
+};
+function note(f, t, d, v = 0.22, art = "triangle") {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = art;
+  o.frequency.value = f;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(v, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(1e-3, t + d);
+  o.connect(g).connect(ac.destination);
+  o.start(t);
+  o.stop(t + d + 0.05);
+  quellen.push(o);
+}
+function melodie(s, bpm, max) {
+  ton();
+  const b = 60 / bpm;
+  let t = ac.currentTime + 0.3;
+  const t0 = t, l = s.trim().split(/\s+/).map((x) => x.split(":"));
+  for (let r = 0; r < 4; r++) {
+    for (const [n, d] of l) {
+      const s2 = (d ? +d : 1) * b;
+      if (t - t0 + s2 > max) return;
+      const f = HZ(n);
+      if (f) {
+        note(f, t, s2 * 1.15);
+        note(f * 2, t, s2 * 0.7, 0.05, "sine");
+      }
+      t += s2;
+    }
+    t += 1;
+  }
+}
+function klang(a) {
+  if (!ac || ac.state !== "running") return;
+  a.forEach((n, i) => note(HZ(n), ac.currentTime + i * 0.09, 0.35, 0.14));
+}
+function musik(s) {
+  still();
+  if (s.datei) {
+    song = new Audio(s.datei);
+    const x = song, rein = () => {
+      if (isFinite(x.duration) && x.duration > 60) x.currentTime = x.duration * 0.3;
+    };
+    x.addEventListener("loadedmetadata", rein, { once: true });
+    x.play().catch((e) => {
+      if (e.name === "NotAllowedError") meld("Bitte einmal auf den Bildschirm klicken, dann kommt Ton.");
+      else if (e.name !== "AbortError") meld("Dieser Song lässt sich nicht abspielen.");
+    });
+  } else if (s.noten) {
+    melodie(s.noten, s.tempo, s.rest / 1e3 - 1);
+  }
+  if (ac && ac.state !== "running") setTimeout(() => {
+    if (ac.state !== "running") meld("Bitte einmal auf den Bildschirm klicken, dann kommt Ton.");
+  }, 600);
+}
+addEventListener("pointerdown", () => {
+  const war = !ac || ac.state !== "running";
+  ton();
+  if (war && S && S.phase === "play" && S.game === "musik" && !S.paused) setTimeout(() => musik(S), 150);
+});
+const P = (id) => S.players.find((p) => p.id === id) || { name: "?", emoji: "" };
+const tab = (z, ab = 0) => "<table>".concat(z.map((r, i) => {
+  var _a;
+  return "<tr><td>".concat((_a = r[0]) != null ? _a : ab + i + 1, "</td><td>").concat(esc(r[1]), '</td><td class="z">').concat(r[2], "</td>").concat(r[3] !== void 0 ? "<td>".concat(r[3], "</td>") : "", "</tr>");
+}).join(""), "</table>");
+function stand() {
+  const l = [...S.players].sort((a, b) => b.score - a.score);
+  let pl = 0;
+  return l.map((p, i) => {
+    if (!i || p.score !== l[i - 1].score) pl = i + 1;
+    return [pl, p.emoji + " " + p.name, zahl(p.score)];
+  });
+}
+function zweiSp(z) {
+  z = z.slice(0, 16);
+  const h = z.length > 8 ? Math.ceil(z.length / 2) : z.length;
+  return z.length > 8 ? '<div class="zwei-sp">'.concat(tab(z.slice(0, h))).concat(tab(z.slice(h)), "</div>") : tab(z);
+}
+function lobby(s) {
+  var _a;
+  document.body.style.background = "";
+  const eigene = lade("adresse"), u = eigene || ((_a = s.urls) == null ? void 0 : _a[0]) || "";
+  adresse = u;
+  const w = wifi();
+  const code = u ? qr(u) : "<h2>Kein Netzwerk gefunden</h2><p>Verbinde diesen Laptop mit dem WLAN.</p>";
+  $.innerHTML = '<div class="lobby"><div class="links '.concat(w ? "zwei" : "", '"><h2>Scannen und mitspielen</h2>\n  ').concat(w ? '<div class="paar"><div>'.concat(qr(w), '<p style="margin-top:.6em"><b>1.</b> Ins WLAN „').concat(esc(lade("wlan_n")), "“</p></div><div>").concat(code, '<p style="margin-top:.6em"><b>2.</b> Mitspielen</p></div></div>') : code + "<p>".concat(s.cloud ? "Geht mit WLAN und mit mobilen Daten." : "Dein Handy muss im selben WLAN sein.", "</p>"), '\n  <p class="adr">').concat(esc(u.replace(/^https?:\/\//, "")), '</p><p id="uhr"></p></div>\n  <div class="rechts"><h1>').concat(s.players.length ? s.players.length + (s.players.length === 1 ? " Person ist" : " Leute sind") + " dabei" : "Wer spielt mit?", '</h1>\n  <div class="leute">').concat(s.players.map((p) => '<button data-p="'.concat(p.id, '" class="').concat(p.da ? "" : "weg", '">').concat(esc(p.emoji), " ").concat(esc(p.name)).concat(p.host ? " 👑" : "", "</button>")).join("") || "<p>Sobald jemand den Code scannt, erscheint der Name hier.</p>", '</div>\n  <div class="spiele">').concat(Object.keys(G).map((k) => '<button data-g="'.concat(k, '" aria-pressed="').concat(s.set.games.includes(k), '">').concat(G[k][3], " ").concat(G[k][0]).concat(k === "musik" && s.songs >= 4 ? " (".concat(s.songs, " Songs)") : "", "</button>")).join(""), '</div>\n  <div class="zeile spiele">').concat([[2, "Kurz"], [3, "Mittel"], [5, "Lang"]].map(([n, t]) => '<button data-n="'.concat(n, '" aria-pressed="').concat(s.set.per === n, '">').concat(t, "</button>")).join(""), '<button data-auto aria-pressed="').concat(s.set.auto, '">Läuft automatisch</button><button data-dj aria-pressed="').concat(s.set.dj, '">🎧 2000er-Hits mit DJ</button><button data-ein>WLAN &amp; Einstellungen</button></div>\n  <div class="zeile"><button class="los" data-start style="font-size:calc(2.8*var(--u))">Spiel starten</button><button data-voll>Vollbild</button></div></div></div>');
+  $.querySelectorAll("[data-g]").forEach((b) => b.onclick = () => {
+    const g = b.dataset.g, a = S.set.games;
+    host("set", { set: __spreadProps(__spreadValues({}, S.set), { games: a.includes(g) ? a.filter((x) => x !== g) : [...a, g] }) });
+  });
+  $.querySelectorAll("[data-n]").forEach((b) => b.onclick = () => host("set", { set: __spreadProps(__spreadValues({}, S.set), { per: +b.dataset.n }) }));
+  $.querySelector("[data-auto]").onclick = () => host("set", { set: __spreadProps(__spreadValues({}, S.set), { auto: !S.set.auto }) });
+  $.querySelector("[data-dj]").onclick = () => {
+    if (!S.set.dj && !S.players.some((p) => p.host)) meld("Klick auf einen Namen und mach die Person zur Spielleitung. Sie ist dann DJ.");
+    host("set", { set: __spreadProps(__spreadValues({}, S.set), { dj: !S.set.dj }) });
+  };
+  $.querySelector("[data-start]").onclick = () => {
+    ton();
+    host("start");
+  };
+  $.querySelector("[data-voll]").onclick = voll;
+  $.querySelector("[data-ein]").onclick = einstellungen;
+  $.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => person(+b.dataset.p));
+  if (s.problem) meld(s.problem);
+}
+function kopf(s) {
+  return '<div class="kopf"><span>'.concat(G[s.game][3], " ").concat(G[s.game][0], "</span><span>").concat(s.nr, " von ").concat(s.von, "</span></div>");
+}
+const fuss = (s) => '<div class="fuss"><div class="da" id="da"></div>'.concat(adresse ? '<div class="mini"><span>Später dazu?<br>Einfach scannen</span>'.concat(qr(adresse), "</div>") : "", "</div>");
+function optionen(s, l) {
+  const cnt = l ? s.opts.map((_, i) => Object.values(s.antworten || {}).filter((v) => v === i).length) : null, wf = s.game === "wahrfalsch";
+  return '<div class="opts">'.concat(s.opts.map((o, i) => '<div class="opt o'.concat(s.game === "pferde" ? SF[i] : wf ? [3, 0][i] : i % 4, " ").concat(l ? i === l.correct ? "richtig" : "falsch" : "", '"><b>').concat(s.game === "pferde" ? SYM[i] : wf ? "✓✗"[i] : "ABCDEFGH"[i], "</b><span>").concat(esc(o), "</span>").concat(l ? "<small>".concat(cnt[i], " ×</small>") : "", "</div>")).join(""), "</div>");
+}
+const eq = '<div class="eq">'.concat([..."12345678"].map((_, i) => '<i style="animation-delay:-'.concat(i * 0.27, "s;animation-duration:").concat(0.5 + i % 3 * 0.17, 's"></i>')).join(""), "</div>");
+function spielen(s) {
+  let m;
+  if (s.game === "wolke") m = '<h1 style="font-size:calc(4*var(--u))" class="mitte">'.concat(esc(s.q), '</h1><div class="wolke" id="wo"></div>');
+  else if (s.game === "reaktion") m = '<div class="buehne mitte"><h1 id="gr">Warten …</h1><h2>Tippe erst, wenn es grün wird</h2></div>';
+  else if (s.game === "tippen") m = '<div class="buehne"><h1 id="gr">Gleich geht’s los</h1><div id="rennen"></div></div>';
+  else if (s.game === "werwuerde") m = '<div class="buehne mitte"><h1>'.concat(esc(s.q), "</h1><h2>Stimm auf deinem Handy ab</h2></div>");
+  else if (s.game === "schaetzen") m = '<div class="buehne mitte"><h1>'.concat(esc(s.q), "</h1><h2>Tippe deine Zahl ins Handy</h2></div>");
+  else m = '<div class="buehne '.concat(s.game === "emoji" || s.game === "musik" ? "kompakt" : "", '">').concat(s.game === "emoji" ? '<div class="riesig mitte">'.concat(esc(s.q), "</div>") : s.game === "musik" ? '<div class="buehne mitte" style="flex:none">'.concat(eq, "<h2>").concat(esc(s.q), "</h2></div>") : '<h1 style="'.concat(s.q.length > 70 ? "font-size:calc(4.4*var(--u))" : "", '">').concat(esc(s.q), "</h1>")).concat(optionen(s), "</div>");
+  $.innerHTML = kopf(s) + '<div style="display:flex;align-items:center;gap:calc(2*var(--u))"><div class="balken" style="flex:1"><i id="bk"></i></div><div class="uhr" id="uh"></div></div>' + m + fuss(s);
+  if (s.game === "musik") musik(s);
+  if (s.game === "reaktion" || s.game === "tippen") {
+    const st = s.step;
+    setTimeout(() => {
+      if (S.step !== st) return;
+      const g = document.getElementById("gr");
+      if (!g) return;
+      g.textContent = s.game === "reaktion" ? "JETZT!" : "TIPPEN!";
+      document.body.style.background = "#0b7a41";
+      if (s.game === "reaktion") klang(["C6"]);
+    }, Math.max(0, s.goIn));
+  }
+}
+const LX = (p) => (p + 0.5) / 8 * 100;
+function rennen(s) {
+  $.innerHTML = kopf(s) + '<div class="renn"><div class="stapel"><div id="zk"></div><p id="zt" style="min-height:3.8em;font-weight:700"></p></div><div class="bahn"><div class="seiten">'.concat(Array.from({ length: s.etappen }, (_, i) => '<div class="karte zu" id="sk'.concat(i, '" style="left:').concat(LX(i + 1), '%"></div>')).join(""), "</div>").concat(SYM.map((f, i) => '<div class="spur"><div class="ziel"></div><div class="karte pferd '.concat(i === 1 || i === 2 ? "r" : "", '" id="pf').concat(i, '" style="left:').concat(LX(0), '%"><span>A').concat(f, "</span><i>🐎</i></div></div>")).join(""), "</div></div>") + fuss(s);
+  rn = 0;
+}
+let rn = 0;
+function rennzug(s) {
+  if (!document.getElementById("zk")) return;
+  const n = s.zuege.length;
+  if (n && n === rn) return;
+  const rot = (f) => f === 1 || f === 2 ? "r" : "", z = s.zuege[n - 1], zk = document.getElementById("zk");
+  s.zuege.forEach((x) => {
+    if (x.seite >= 0) {
+      const k = document.getElementById("sk" + x.seite);
+      k.className = "karte " + rot(x.farbe);
+      k.textContent = x.karte;
+    }
+  });
+  if (!z) {
+    zk.innerHTML = '<div class="karte zu"></div>';
+    document.getElementById("zt").textContent = "Auf die Plätze …";
+    return;
+  }
+  rn = n;
+  z.pos.forEach((p, i) => document.getElementById("pf" + i).style.left = LX(p) + "%");
+  if (z.seite < 0) zk.innerHTML = '<div class="karte '.concat(rot(z.farbe), '">').concat(esc(z.karte), "</div>");
+  const nm = s.opts[z.farbe];
+  document.getElementById("zt").textContent = z.pos[z.farbe] > s.etappen ? nm + " ist im Ziel!" : z.seite < 0 ? nm + " rückt vor" : "Seitenkarte: " + nm + " muss zurück!";
+  klang(z.pos[z.farbe] > s.etappen ? ["C5", "E5", "G5", "C6"] : z.seite < 0 ? ["G4", "C5"] : ["D#4", "C4"]);
+}
+let wk = "";
+function wolken(s) {
+  const w = document.getElementById("wo");
+  if (!w) return;
+  const k = JSON.stringify(s.wolke || []);
+  if (k === wk && w.childElementCount) return;
+  wk = k;
+  const F = ["#fff", "#ffd23f", "#8fd0ff", "#ffb3c4", "#9ff0c0"], l = s.wolke || [];
+  if (!l.length) {
+    w.innerHTML = "<h2>Schreib deine Begriffe ins Handy</h2>";
+    return;
+  }
+  w.innerHTML = l.map((x, i) => '<button title="Klicken entfernt den Begriff" data-e="'.concat(Math.min(4, 1 + (x.n - 1) * 0.7), '" style="color:').concat(F[i % 5], ";order:").concat(i * 7 % 11, '">').concat(esc(x.t), "</button>")).join("");
+  const b = [...w.children];
+  b.forEach((e, i) => e.onclick = () => host("wort", { text: l[i].t }));
+  for (let g = 4; g > 0.6; g *= 0.92) {
+    b.forEach((e) => e.style.fontSize = "calc(".concat((g * e.dataset.e).toFixed(2), "*var(--u))"));
+    if (w.scrollHeight <= w.clientHeight + 1 && w.scrollWidth <= w.clientWidth + 1) break;
+  }
+}
+function aufloesung(s) {
+  const l = s.loesung, punkte = () => [...s.players].filter((p) => p.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 3).map((p) => "".concat(esc(p.emoji), " ").concat(esc(p.name), " <b>+").concat(p.delta, "</b>")).join(" &nbsp; ") || "Diesmal gibt es keine Punkte.";
+  let m;
+  const r = (s.rang || []).slice(0, 6);
+  if (s.game === "wolke") {
+    $.innerHTML = kopf(s) + '<h1 style="font-size:calc(4*var(--u))" class="mitte">'.concat(esc(s.q), '</h1><div class="wolke" id="wo"></div><p class="mitte" style="font-size:calc(2.2*var(--u))">').concat(punkte(), "</p>");
+    klang(["E5", "G5", "C6"]);
+    return;
+  }
+  if (s.game === "pferde") {
+    const w = s.players.filter((p) => (s.antworten || {})[p.id] === l.correct);
+    m = '<div class="mitte"><div class="riesig">🐎'.concat(SYM[l.correct], "</div><h1>").concat(esc(s.opts[l.correct]), ' gewinnt das Rennen!</h1><h2 style="margin-top:.8em">').concat(w.length ? "Richtig gesetzt: " + esc(w.map((p) => p.name).join(", ")) : "Darauf hat niemand gesetzt.", "</h2></div>");
+    konfetti(3);
+  } else if (s.game === "schaetzen") m = "<h2>".concat(esc(s.q), '</h2><h1 style="color:var(--gelb)">').concat(esc(fmt(l.value, s.unit)), "</h1>").concat(r.length ? tab(r.map((x, i) => [i + 1, P(x.id).emoji + " " + P(x.id).name, esc(fmt(x.v, s.unit)), "+" + (P(x.id).delta || 0)])) : "<p>Niemand hat geschätzt.</p>");
+  else if (s.game === "reaktion") {
+    const f = Object.entries(s.antworten || {}).filter(([, v]) => v < 0).map(([i]) => P(+i).name);
+    m = "<h1>Die schnellsten Finger</h1>".concat(r.length ? tab(r.map((x, i) => [i + 1, P(x.id).emoji + " " + P(x.id).name, Math.round(x.v) + " ms", "+" + (P(x.id).delta || 0)])) : "<h2>Niemand war rechtzeitig dran.</h2>").concat(f.length ? "<p>Zu früh: ".concat(esc(f.join(", ")), "</p>") : "");
+  } else if (s.game === "tippen") m = "<h1>Ergebnis</h1>".concat(r.length ? tab(r.map((x, i) => [i + 1, P(x.id).emoji + " " + P(x.id).name, x.v + "-mal", "+" + (P(x.id).delta || 0)])) : "<h2>Niemand hat getippt.</h2>");
+  else if (s.game === "werwuerde") {
+    const z = s.opts.map((o, i) => [o, l.stimmen[i]]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    m = "<h1>".concat(esc(s.q), "</h1>").concat(z.length ? tab(z.map((x) => ["", x[0], x[1] + (x[1] === 1 ? " Stimme" : " Stimmen")])) : "<h2>Niemand hat abgestimmt.</h2>");
+  } else m = "".concat(s.game === "emoji" ? '<div class="mitte" style="font-size:calc(9*var(--u));line-height:1.1">'.concat(esc(s.q), "</div>") : "<h2>".concat(esc(s.q), "</h2>")).concat(optionen(s, l)).concat(l.info ? '<h2 style="font-size:calc(2.6*var(--u));color:var(--gelb)">'.concat(esc(l.info), "</h2>") : "", '<p style="font-size:calc(2.2*var(--u))">').concat(punkte(), "</p>");
+  $.innerHTML = kopf(s) + '<div class="buehne">'.concat(m, "</div>");
+  klang(["E5", "G5", "C6"]);
+}
+function ende(s) {
+  document.body.style.background = "";
+  const l = stand(), t = [l[1], l[0], l[2]], top = [...s.players].sort((a, b) => b.score - a.score);
+  $.innerHTML = '<div class="buehne"><h1 class="mitte">'.concat(((w) => w.length === 1 ? esc(w[0].name) + " gewinnt!" : w.length && w.length < 4 ? w.map((p) => esc(p.name)).join(" und ") + " gewinnen!" : "Unentschieden!")(top.filter((p) => p.score === top[0].score)), '</h1><div class="podest">').concat(t.map((x, i) => x ? '<div style="min-height:calc('.concat([19, 24, 16][i], '*var(--u))"><span class="e">').concat(esc(top[[1, 0, 2][i]].emoji), "</span>").concat(esc(top[[1, 0, 2][i]].name), "<br>Platz ").concat(x[0], "<br>").concat(x[2], "</div>") : "<div style='visibility:hidden'></div>").join(""), "</div>").concat(l.length > 3 ? '<div class="zwei-sp" style="font-size:calc(1.9*var(--u))">'.concat(l.slice(3, 11).map((x) => "<p>".concat(x[0], ". ").concat(esc(x[1]), ": ").concat(x[2], "</p>")).join(""), "</div>") : "", '<div class="mitte"><button class="los" id="nochmal" style="font-size:calc(2.2*var(--u))">Nochmal spielen</button></div></div>');
+  document.getElementById("nochmal").onclick = () => host("next", { id: s.step });
+  klang(["C5", "E5", "G5", "C6", "E6"]);
+  konfetti(6);
+}
+function zeichne() {
+  const s = S, key = [s.step, s.paused, s.phase === "lobby" ? JSON.stringify([s.players.map((p) => [p.id, p.name, p.emoji, p.da, p.host]), s.urls, s.set, s.songs, s.problem, bild]) : ""].join("|");
+  if (key !== shown) {
+    shown = key;
+    still();
+    if (s.phase === "lobby") lobby(s);
+    else if (s.phase === "final") ende(s);
+    else {
+      document.body.style.background = G[s.game][2];
+      if (s.paused) $.innerHTML = '<div class="buehne mitte"><h1>Pause</h1><h2>Leertaste oder P zum Weiterspielen</h2></div>' + fuss(s);
+      else if (s.phase === "intro") {
+        $.innerHTML = '<div class="buehne mitte"><div class="riesig">'.concat(G[s.game][3], '</div><h1 style="font-size:calc(8*var(--u))">').concat(G[s.game][0], "</h1><h2>").concat(G[s.game][1], "</h2></div>");
+        klang(["G4", "C5", "E5"]);
+      } else if (s.phase === "dj") $.innerHTML = kopf(s) + '<div class="buehne mitte"><div class="riesig">🎧</div><h1>DJ '.concat(esc(s.players.filter((p) => p.host).map((p) => p.name).join(" und ")), " legt gleich auf</h1><h2>Die Antworten erscheinen, sobald die Musik läuft</h2></div>") + fuss(s);
+      else if (s.phase === "play") spielen(s);
+      else if (s.phase === "race") rennen(s);
+      else if (s.phase === "reveal") aufloesung(s);
+      else $.innerHTML = '<div class="buehne"><h1>Zwischenstand</h1>'.concat(zweiSp(stand()), "</div>");
+    }
+  }
+  if (s.phase === "race") rennzug(s);
+  wolken(s);
+  const d = document.getElementById("da");
+  if (d) {
+    const h = s.players.filter((p) => p.da || p.ok).map((p) => '<span class="'.concat(p.ok ? "ok" : "", '">').concat(esc(p.emoji), "</span>")).join("");
+    if (d.innerHTML !== h) d.innerHTML = h;
+  }
+  const r = document.getElementById("rennen");
+  if (r && s.rang) r.innerHTML = tab(s.rang.slice(0, 6).map((x, i) => [i + 1, P(x.id).emoji + " " + P(x.id).name, x.v]));
+}
+function person(id) {
+  const p = P(id);
+  dlg.innerHTML = '<h2 style="font-size:26px">'.concat(esc(p.emoji), " ").concat(esc(p.name), '</h2><p style="margin-top:10px">Die Spielleitung kann vom eigenen Handy aus starten, pausieren und weiterschalten.</p><div class="zeile"><button class="los" data-x="krone">').concat(p.host ? "Spielleitung entziehen" : "Zur Spielleitung machen", '</button><button data-x="kick">Entfernen</button><button data-x="">Schließen</button></div>');
+  dlg.querySelectorAll("button").forEach((b) => b.onclick = () => {
+    if (b.dataset.x) host(b.dataset.x, { id });
+    dlg.close();
+  });
+  dlg.showModal();
+}
+function einstellungen() {
+  const u = S.urls || [], e = lade("adresse");
+  dlg.innerHTML = '<h2 style="font-size:26px">WLAN und Einstellungen</h2><p style="margin-top:8px">Trag das WLAN ein, dann zeigt der Fernseher dafür einen eigenen QR-Code. Die Daten bleiben auf diesem Laptop.</p>\n  <label for="wn">WLAN-Name</label><input id="wn" autocomplete="off" value="'.concat(esc(lade("wlan_n")), '"><label for="wp">WLAN-Passwort</label><input id="wp" type="password" autocomplete="off" value="').concat(esc(lade("wlan_p")), '">\n  <label for="ad">Adresse im QR-Code (nur ändern, wenn Handys nicht verbinden)</label><select id="ad"><option value="">Automatisch').concat(u[0] ? " (" + esc(u[0].slice(7)) + ")" : "", "</option>").concat(u.map((x) => "<option ".concat(x === e ? "selected" : "", ' value="').concat(esc(x), '">').concat(esc(x.slice(7)), "</option>")).join(""), '</select>\n  <label for="wq">Eigene Umfragen für die Wortwolke (eine pro Zeile, höchstens 10)</label><textarea id="wq" rows="3">').concat(esc((S.set.wolke || []).join("\n")), '</textarea>\n  <div class="zeile"><button class="los" id="sp">Speichern</button><button id="zu">Abbrechen</button></div>');
+  document.getElementById("sp").onclick = () => {
+    merke("wlan_n", document.getElementById("wn").value.trim());
+    merke("wlan_p", document.getElementById("wp").value);
+    merke("adresse", document.getElementById("ad").value);
+    bild++;
+    host("set", { set: __spreadProps(__spreadValues({}, S.set), { wolke: document.getElementById("wq").value.split("\n") }) });
+    dlg.close();
+    zeichne();
+  };
+  document.getElementById("zu").onclick = () => dlg.close();
+  dlg.showModal();
+}
+function voll() {
+  document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => meld("Vollbild geht mit F11."));
+}
+function konfetti(sek) {
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const c = document.createElement("canvas");
+  c.width = innerWidth;
+  c.height = innerHeight;
+  document.body.append(c);
+  const x = c.getContext("2d"), f = ["#ffd23f", "#e4344f", "#4c9bff", "#34d17f", "#fff"];
+  const t = Array.from({ length: 180 }, () => ({ x: Math.random() * c.width, y: -Math.random() * c.height, v: 2 + Math.random() * 4, r: Math.random() * 6, f: f[Math.random() * 5 | 0], s: 6 + Math.random() * 10 }));
+  const e = performance.now() + sek * 1e3;
+  (function z(n) {
+    x.clearRect(0, 0, c.width, c.height);
+    for (const p of t) {
+      p.y += p.v;
+      p.r += 0.08;
+      if (p.y > c.height && n < e) p.y = -20;
+      x.save();
+      x.translate(p.x + Math.sin(p.r) * 20, p.y);
+      x.rotate(p.r);
+      x.fillStyle = p.f;
+      x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      x.restore();
+    }
+    n < e + 4e3 ? requestAnimationFrame(z) : c.remove();
+  })(performance.now());
+}
+let mnAus = false, mnGefeiert = false;
+mn.onclick = () => {
+  mnAus = true;
+  mn.classList.remove("an");
+};
+function mitternacht() {
+  const j = /* @__PURE__ */ new Date(), silv = j.getMonth() === 11 && j.getDate() === 31, ziel = new Date(j.getFullYear() + 1, 0, 1), r = Math.ceil((ziel - j) / 1e3);
+  const u = document.getElementById("uhr");
+  if (u) u.textContent = silv ? "Noch ".concat(Math.floor(r / 3600), " Std. ").concat(Math.floor(r % 3600 / 60), " Min. bis Mitternacht") : "";
+  if (mnAus) return;
+  if (silv && r <= 60) {
+    mn.classList.add("an");
+    mn.innerHTML = "<h2>Gleich ist es ".concat(j.getFullYear() + 1, "!</h2><b>").concat(r, "</b>");
+    if (S && !S.paused && !["lobby", "final"].includes(S.phase)) host("pause", { an: true });
+    if (r <= 10) klang(["C5"]);
+    mnGefeiert = true;
+  } else if (mnGefeiert && j.getMonth() === 0) {
+    mnGefeiert = false;
+    mn.innerHTML = '<h1 style="font-size:calc(9*var(--u))">Frohes neues Jahr '.concat(j.getFullYear(), '!</h1><p style="margin-top:1em">Zum Weiterspielen klicken</p>');
+    klang(["C5", "E5", "G5", "C6", "G5", "C6"]);
+    konfetti(30);
+  }
+}
+setInterval(mitternacht, 1e3);
+(function laufband() {
+  const b = document.getElementById("bk"), u = document.getElementById("uh");
+  if (b && S && S.phase === "play" && !S.paused) {
+    let r = Math.max(0, basis - performance.now()), t = S.total;
+    if (S.game === "reaktion") {
+      b.style.transform = "scaleX(1)";
+      u.textContent = "";
+    } else {
+      if (S.game === "tippen") {
+        r = Math.max(0, Math.min(8e3, r - 1500));
+        t = 8e3;
+      }
+      b.style.transform = "scaleX(".concat(t ? Math.min(1, r / t) : 0, ")");
+      u.textContent = Math.ceil(r / 1e3);
+    }
+  }
+  requestAnimationFrame(laufband);
+})();
+const TUN = { next: () => S && (S.paused ? host("pause", { an: false }) : S.phase === "lobby" ? host("start") : host("next", { id: S.step })), pause: () => S && host("pause", { an: !S.paused }), voll, ende: () => {
+  dlg.innerHTML = '<h2 style="font-size:26px">Spiel abbrechen?</h2><p>Der Punktestand geht verloren.</p><div class="zeile"><button class="los">Abbrechen</button><button>Weiterspielen</button></div>';
+  const [b, c] = dlg.querySelectorAll("button");
+  b.onclick = () => {
+    host("ende");
+    dlg.close();
+  };
+  c.onclick = () => dlg.close();
+  dlg.showModal();
+} };
+document.querySelectorAll("#steuer button").forEach((b) => b.onclick = () => {
+  TUN[b.dataset.a]();
+  b.blur();
+});
+addEventListener("keydown", (e) => {
+  if (dlg.open || e.target.matches("input,select,textarea")) return;
+  if (e.key === "Escape" && mn.classList.contains("an")) {
+    mn.click();
+    return;
+  }
+  if (e.repeat) return;
+  if (e.key === " " || e.key === "ArrowRight") {
+    if (e.target.matches("button") && e.key === " ") return;
+    e.preventDefault();
+    ton();
+    TUN.next();
+  } else if (e.key === "p") TUN.pause();
+  else if (e.key === "f") voll();
+});
+let mv;
+addEventListener("mousemove", () => {
+  if (S && S.phase !== "lobby" && S.phase !== "final") document.body.classList.add("maus");
+  clearTimeout(mv);
+  mv = setTimeout(() => document.body.classList.remove("maus"), 2500);
+});
+let lauf = false, weg = 0;
+async function poll() {
+  if (lauf) return;
+  lauf = true;
+  try {
+    const r = await fetch("/api/tv", { headers: { "X-Key": KEY } });
+    if (r.status === 401 && r.headers.get("X-Pin") === "true") {
+      S = null;
+      pinSeite();
+    } else if (r.status === 401) {
+      $.innerHTML = '<div class="buehne mitte"><h1>Falscher Link</h1><h2>Öffne die Fernseher-Adresse aus dem schwarzen Partyspiel-Fenster.</h2></div>';
+      shown = "";
+    } else {
+      const s = await r.json();
+      s.players = s.players || [];
+      S = s;
+      basis = performance.now() + s.rest;
+      weg = 0;
+      if (!adresse) adresse = lade("adresse") || "";
+      zeichne();
+    }
+  } catch (e) {
+    if (++weg === 4) meld("Keine Verbindung zum Partyspiel. Läuft das schwarze Fenster noch?");
+  }
+  lauf = false;
+}
+setInterval(poll, 300);
+poll();
+</script></body></html>

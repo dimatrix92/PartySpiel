@@ -1,0 +1,40 @@
+PARTYSPIEL
+
+START
+1. Den ganzen Ordner "Partyspiel" auf den Laptop kopieren, z. B. per USB-Stick.
+2. Laptop per HDMI an den Fernseher, Ton über den Fernseher.
+3. Laptop ins WLAN bringen, in dem auch die Gäste sind.
+4. Partyspiel.exe doppelklicken. Fragt die Windows-Firewall,
+   private UND öffentliche Netzwerke zulassen.
+5. Der Browser öffnet sich. "Vollbild" anklicken, fertig.
+   Das schwarze Fenster offen lassen.
+
+IM SPIEL
+- Leertaste: weiter    P: Pause    F: Vollbild
+- Einen Namen anklicken: zur Spielleitung machen (steuert dann per Handy) oder entfernen.
+- "WLAN & Einstellungen": WLAN-Name und Passwort eintragen, dann gibt es
+  auch fürs WLAN einen QR-Code. Dort stehen auch eigene Umfragen für die Wortwolke.
+- In der Wortwolke entfernt ein Klick auf einen Begriff ihn wieder.
+
+2000ER-HITS MIT DJ
+Eine Person zur Spielleitung machen. Sie ist DJ: Ihr Handy zeigt den Song mit
+Links zu YouTube und Spotify. Sie spielt ihn laut ab und tippt dann auf
+"Musik läuft". Die anderen raten. Ohne DJ kommen die eingebauten Melodien.
+Die Songliste steht in fragen.json unter "songs".
+
+EIGENE SONGS
+Mindestens 4 Dateien (mp3, m4a, ogg, wav) in den Ordner "musik" legen,
+benannt wie "Interpret - Titel.mp3". Dann ersetzen sie die eingebauten
+Melodien. Dafür in der Lobby "2000er-Hits mit DJ" ausschalten.
+
+EIGENE FRAGEN
+fragen.json mit dem Editor öffnen und Zeilen nach demselben Muster ergänzen.
+Beim Quiz steht die richtige Antwort immer an erster Stelle.
+
+HANDYS KOMMEN NICHT AUF DIE SEITE?
+- Sind Handy und Laptop im selben WLAN? Gäste-WLANs trennen Geräte oft voneinander.
+- Mobile Daten am Handy kurz ausschalten.
+- Firewall: Windows-Sicherheit > Firewall > App durch Firewall zulassen >
+  Partyspiel bei privat und öffentlich anhaken.
+- VPN am Laptop ausschalten oder in den Einstellungen eine andere Adresse wählen.
+- Notlösung: am Laptop den "Mobilen Hotspot" einschalten (meist höchstens 8 Handys).
