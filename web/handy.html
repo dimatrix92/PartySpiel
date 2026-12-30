@@ -7,7 +7,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:18px/1.35 system-ui,sans-serif;touch-action:manipulation;overscroll-behavior:none;transition:background .15s}
-#app{min-height:100dvh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));max-width:560px;margin:auto}
+#app{min-height:100dvh;display:flex;flex-direction:column;padding:max(36px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));max-width:560px;margin:auto}
 header{display:flex;justify-content:space-between;gap:10px;font-weight:700;padding-bottom:10px}
 header span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 main{flex:1;display:flex;flex-direction:column;gap:12px;justify-content:center}
@@ -35,8 +35,11 @@ input{font:inherit;font-size:24px;width:100%;padding:14px;border-radius:14px;bor
 .wette{background:#fff;color:#17153b;border-radius:18px;padding:14px 26px;font-size:64px;line-height:1.1;font-weight:800}.wette.r{color:#d3213d}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{background:#fff;color:#17153b;border-radius:99px;padding:6px 16px;font-weight:700;overflow-wrap:anywhere}
 .lnk{display:block;color:#fff;text-decoration:none;text-align:center;font-weight:700;border-radius:16px;padding:16px}
+.brett{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px}.brett span{display:flex;flex-wrap:wrap;gap:3px}.brett i{font-style:normal;font-weight:800;font-size:18px;width:24px;height:32px;border-radius:5px;background:#fff;color:#17153b;display:grid;place-content:center}.brett .zu{background:#ffffff33}
+.tast{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.tast button{padding:0;min-height:50px;font-size:20px;background:#fff;color:#17153b}.tast button:disabled{opacity:.2}
+#kette{position:fixed;top:0;left:0;width:100%;height:34px;pointer-events:none;z-index:3}#sky{position:fixed;left:0;right:0;bottom:0;height:90px;pointer-events:none;z-index:-1;opacity:.9}
 .err{color:#ffd23f;font-weight:700;min-height:1.4em}
-</style></head><body><div id="app"></div>
+</style></head><body><svg id="kette" aria-hidden="true"></svg><div id="app"></div>
 <script>
 "use strict";
 const $=document.getElementById("app");
@@ -47,7 +50,7 @@ const merke=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,v)}catch{}};
 let token=lade("party_token")||"",S=null,shown="",offline=0,timer=[],offen=!token;
 const EMO=["🦊","🐼","🦁","🐸","🦄","🐙","🦖","🐝","🦩","🐧","🦉","🐨","🍕","🌶️","🍩","🚀","👑","🎸"];
 let emo=lade("party_emoji")||EMO[Math.floor(Math.random()*EMO.length)];
-const NAMEN={quiz:"Quiz",schaetzen:"Schätzen",musik:"Musik erkennen",wahrfalsch:"Wahr oder falsch",emoji:"Emoji-Rätsel",reaktion:"Reaktion",tippen:"Tipp-Duell",werwuerde:"Wer würde eher?",pferde:"Pferderennen",wolke:"Wortwolke",mass:"Augenmaß"};
+const NAMEN={quiz:"Quiz",schaetzen:"Schätzen",musik:"Musik erkennen",wahrfalsch:"Wahr oder falsch",emoji:"Emoji-Rätsel",reaktion:"Reaktion",tippen:"Tipp-Duell",werwuerde:"Wer würde eher?",pferde:"Pferderennen",wolke:"Wortwolke",mass:"Augenmaß",rad:"Glücksrad"};
 const SYM=["♠","♥","♦","♣"],SF=[1,0,2,3];
 const fmt=(v,u)=>u==="Jahr"?String(v):v.toLocaleString("de-DE",{maximumFractionDigits:3})+(u?" "+u:"");
 async function post(p,b){
@@ -71,7 +74,7 @@ function sende(v,step=S.step){
 const danke=(t="Antwort ist drin")=>`<main class="mitte"><div class="gross">✅</div><h2>${t}</h2><p>Schau auf den Fernseher.</p></main>`;
 
 function zeichne(){
-  const s=S,key=[s.step,s.host,s.paused,s.set.auto,s.phase==="play"&&s.game!=="tippen"&&s.game!=="reaktion"?s.mine:"",s.phase==="lobby"?s.name+s.anzahl:"",s.phase==="reveal"?s.score:"",(s.texte||[]).join("\n"),s.phase==="race"?[s.zuege.length,s.knopf,s.pot,s.max,s.einsatz,s.raus,s.hoch,s.offen].join():""].join("|");
+  const s=S,key=[s.step,s.host,s.paused,s.set.auto,s.phase==="play"&&s.game!=="tippen"&&s.game!=="reaktion"?s.mine:"",s.phase==="lobby"?s.name+s.anzahl:"",s.phase==="reveal"?s.score:"",(s.texte||[]).join("\n"),s.rad?[s.rad.am,s.rad.status,s.rad.brett,s.rad.benutzt,s.stand].join():"",s.phase==="race"?[s.zuege.length,s.knopf,s.pot,s.max,s.einsatz,s.raus,s.hoch,s.offen].join():""].join("|");
   if(key===shown)return;shown=key;
   timer.forEach(clearTimeout);timer=[];document.body.style.background="";
   const kopf=`<header><span>${esc(s.emoji)} ${esc(s.name)}</span><span>${s.score.toLocaleString("de-DE")} Punkte</span></header>`;
@@ -88,6 +91,7 @@ function zeichne(){
   else if(s.phase==="race"){const z=s.zuege[s.zuege.length-1],pos=z?z.pos:[0,0,0,0],i=s.mine;
     m=i===undefined?`<main class="mitte"><div class="gross">🐎</div><h2>Du hast nicht gewettet</h2><p>Schau dem Rennen auf dem Fernseher zu.</p></main>`:`<main class="mitte"><p>Dein Pferd</p><div class="wette ${i===1||i===2?"r":""}">A${SYM[i]}</div><h1>${pos[i]>s.etappen?"Gewonnen!":"Platz "+(1+pos.filter(p=>p>pos[i]).length)}</h1><p>${z?(z.farbe===i?(z.seite>=0?"Oh nein, einen Schritt zurück!":"Dein Pferd rückt vor!"):"Daumen drücken …"):"Gleich geht es los"}</p>${s.chips&&s.einsatz?chips(s):""}</main>`;
     nach=()=>$.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{const[a,n]=b.dataset.e.split(":");if(a==="raus"&&!confirm("Wirklich aussteigen? Dein Einsatz bleibt im Pot."))return;post("/api/einsatz",{token,step:s.step,art:a,n:+n||0}).then(poll).catch(e=>alert(e.message))})}
+  else if(s.phase==="rad")[m,nach]=radZug(s);
   else if(s.phase==="reveal")m=ergebnis(s);
   else if(s.phase==="board")m=`<main class="mitte"><p>Zwischenstand</p><h1>Platz ${s.platz}</h1><p>von ${s.anzahl}</p></main>`;
   else m=`<main class="mitte"><div class="gross">${["🏆","🥈","🥉"][s.platz-1]||"🎉"}</div><h1>Platz ${s.platz} von ${s.anzahl}</h1><p>${s.score.toLocaleString("de-DE")} Punkte</p></main>`;
@@ -95,6 +99,7 @@ function zeichne(){
   if(s.host){
     const live=s.phase==="play"&&(s.game==="reaktion"||s.game==="tippen");
     if(s.phase==="lobby")l=`<div class="leit"><button class="los" data-a="start">Spiel starten</button></div>`;
+    else if(s.phase==="rad")l=`<div class="leit"><button data-a="pause">${s.paused?"Fortsetzen":"Pause"}</button><button data-a="next">Nächste Person</button><button data-a="radende">Auflösen</button></div>`;
     else if(!live)l=`<div class="leit">${s.phase==="final"?"":`<button data-a="pause">${s.paused?"Fortsetzen":"Pause"}</button>`}<button class="los" data-a="next">${s.phase==="final"?"Zum Start":s.phase==="race"&&s.knopf?s.knopf:s.phase==="dj"?"Musik läuft":s.phase==="play"?"Auflösen":"Weiter"}</button></div>`;
   }
   if(s.host&&s.phase==="race"&&s.knopf)l+=`<button id="ofn" style="margin-top:10px;font-size:16px;min-height:44px;padding:8px">${s.offen?"Wetten auf dem Fernseher verdecken":"Wetten auf dem Fernseher zeigen"}</button>`;
@@ -139,6 +144,19 @@ function spiel(s){
   const w=s.game==="werwuerde";
   return[`<main><h2 style="${s.game==="emoji"?"font-size:44px;text-align:center":""}">${esc(s.q)}</h2><div class="${w?"leute":"opts"}">${s.opts.map((o,i)=>`<button class="${w?"":"o"+(s.game==="pferde"?SF[i]:s.game==="wahrfalsch"?[3,0][i]:i%4)}">${w?"":`<b>${s.game==="pferde"?SYM[i]:s.game==="wahrfalsch"?"✓✗"[i]:"ABCDEFGH"[i]}</b>`}<span>${esc(o)}</span></button>`).join("")}</div></main>`,()=>{
     $.querySelectorAll("main button").forEach((b,i)=>b.onclick=()=>{$.querySelectorAll("main button").forEach(x=>{x.disabled=true});b.classList.add("mein");sende(i).then(poll)})}];
+}
+function brett(b){return`<div class="brett">${b.split(" ").map(w=>`<span>${[...w].map(c=>`<i class="${c==="_"?"zu":""}">${c==="_"?"":esc(c)}</i>`).join("")}</span>`).join("")}</div>`}
+function radZug(s){
+  const r=s.rad,oben=`<p style="text-align:center">${esc(r.kat)}</p>${brett(r.brett)}`,mein=`<p style="text-align:center">Deine Punkte hier: ${s.stand||0}</p>`;
+  if(r.status==="fertig")return[`<main>${oben}<h2 style="text-align:center">${esc(r.text)}</h2></main>`,null];
+  if(!s.dran)return[`<main>${oben}<h2 style="text-align:center">${esc(r.name)} ist dran</h2>${mein}</main>`,null];
+  const los=(art,text)=>post("/api/rad",{token,step:s.step,art,text}).then(poll).catch(e=>alert(e.message));
+  if(r.status==="dreht")return[`<main>${oben}<div class="gross" style="text-align:center">🎡</div><h2 style="text-align:center">Schau auf den Fernseher!</h2></main>`,null];
+  if(r.status==="buchstabe")return[`<main>${oben}<h2 style="text-align:center">${r.felder[r.feld]} Punkte pro Treffer. Such einen Buchstaben aus:</h2><div class="tast">${[..."ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ"].map(c=>`<button ${r.benutzt.includes(c)?"disabled":""}>${c}</button>`).join("")}</div></main>`,()=>$.querySelectorAll(".tast button").forEach(b=>b.onclick=()=>{$.querySelectorAll(".tast button").forEach(x=>{x.disabled=true});los("buchstabe",b.textContent)})];
+  return[`<main><h2 style="text-align:center">Du bist dran!</h2>${oben}<button class="los" id="dr" style="font-size:28px;min-height:84px">Rad drehen</button><form id="lf" style="display:grid;gap:10px"><input id="lo" maxlength="40" autocomplete="off" aria-label="Lösung" placeholder="Oder gleich lösen"><button>Lösung abgeben</button></form>${mein}</main>`,()=>{
+    if(navigator.vibrate)try{navigator.vibrate(200)}catch{}
+    document.getElementById("dr").onclick=e=>{e.target.disabled=true;los("drehen","")};
+    document.getElementById("lf").onsubmit=e=>{e.preventDefault();const v=document.getElementById("lo").value.trim();if(v)los("loesen",v)}}];
 }
 function chips(s){
   if(s.raus)return`<h2>Du bist ausgestiegen</h2><p>Pot: ${s.pot}</p>`;
@@ -189,6 +207,7 @@ function ergebnis(s){
   else if(s.game==="mass"){t=(s.art==="kreis"?"Perfekt wären 100 %":"Richtig: "+fmt(l.value,s.unit))+(hat?". Du: "+fmt(s.mine,s.unit):"");g=!hat?"Nichts abgegeben":Math.abs(s.mine-l.value)<=2?"Fast perfekt!":"Dein Ergebnis"}
   else if(s.game==="schaetzen"){t="Richtig: "+fmt(l.value,s.unit)+(hat?". Du: "+fmt(s.mine,s.unit):"");g=hat?"Geschätzt!":"Keine Schätzung"}
   else if(s.game==="wolke")g=!hat?"Kein Begriff":s.delta>0?"Andere dachten dasselbe!":"Ganz eigene Ideen!";
+  else if(s.game==="rad"){g=s.delta>0?"Punkte vom Glücksrad":"Diesmal leer ausgegangen";t="Lösung: "+s.q}
   else if(s.game==="pferde"){g=!hat?"Nicht gewettet":s.mine===l.correct?"Dein Pferd gewinnt!":s.delta>0?"Zweiter Platz!":"Falsches Pferd";if(s.einsatz!==undefined){const w=s.delta-(1000-s.einsatz);g=s.raus?"Ausgestiegen":w>s.einsatz?(s.mine===l.correct?"Du gewinnst den Pot!":"Der Pot geht an dich!"):w===s.einsatz?"Einsatz zurück":"Einsatz verloren"}t="Sieger: "+s.opts[l.correct]+" "+SYM[l.correct]}
   else if(s.game==="reaktion")g=!hat?"Nicht getippt":s.mine<0?"Zu früh!":Math.round(s.mine)+" ms";
   else if(s.game==="tippen")g=(s.mine||0)+"-mal getippt";
@@ -207,6 +226,7 @@ async function poll(){
   lauf=false;
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
+(function(){const k=document.getElementById("kette"),z=()=>{const w=innerWidth,n=Math.max(3,Math.round(w/110)),b=w/n,F=["#ffd23f","#ff5d73","#4cc3ff","#5fe08f"];let p="M0 4",l="";for(let i=0;i<n;i++){p+=`Q${(i+.5)*b} 34 ${(i+1)*b} 4`;for(let j=1;j<4;j++){const t=j/4,x=(i+t)*b,y=4+60*t*(1-t);l+=`<circle cx="${x.toFixed(1)}" cy="${(y+5).toFixed(1)}" r="4" fill="${F[(i*3+j)%4]}"/>`}}k.innerHTML=`<path d="${p}" fill="none" stroke="#0006" stroke-width="2"/>${l}`};z();addEventListener("resize",z)})();
 if(offen)anmelden();
 setInterval(poll,600);poll();
 </script></body></html>

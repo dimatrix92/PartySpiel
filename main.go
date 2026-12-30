@@ -41,8 +41,9 @@ type Fragen struct {
 	Emoji      [][]string `json:"emoji"`
 	WerWuerde  []string   `json:"werwuerde"`
 	Wolke      []string   `json:"wolke"`
-	Songs      [][]string `json:"songs"`    // Interpret, Titel: spielt der DJ selbst ab
-	Groessen   [][]any    `json:"groessen"` // Bild, Name, Länge, Bild, Name, Länge
+	Songs      [][]string `json:"songs"`      // Interpret, Titel: spielt der DJ selbst ab
+	Gluecksrad [][]string `json:"gluecksrad"` // Kategorie, Lösung
+	Groessen   [][]any    `json:"groessen"`   // Bild, Name, Länge, Bild, Name, Länge
 	Melodien   []Melodie  `json:"melodien"`
 }
 
@@ -78,6 +79,73 @@ type Answer struct {
 	V float64
 	T time.Time
 }
+type Abend struct {
+	Name   string `json:"name"`
+	Emoji  string `json:"emoji"`
+	Spiele int    `json:"spiele"` // gewonnene Einzelspiele
+	Runden int    `json:"runden"` // gewonnene Gesamtrunden
+	Punkte int    `json:"punkte"`
+}
+
+func (g *Game) konto(p *Player) *Abend {
+	k := strings.ToLower(p.Name)
+	a := g.abend[k]
+	if a == nil {
+		a = &Abend{}
+		g.abend[k] = a
+	}
+	a.Name, a.Emoji = p.Name, p.Emoji
+	return a
+}
+
+func (g *Game) rangliste() []*Abend {
+	l := []*Abend{}
+	for _, a := range g.abend {
+		l = append(l, a)
+	}
+	sort.Slice(l, func(i, j int) bool {
+		if l[i].Spiele != l[j].Spiele {
+			return l[i].Spiele > l[j].Spiele
+		}
+		if l[i].Punkte != l[j].Punkte {
+			return l[i].Punkte > l[j].Punkte
+		}
+		return l[i].Name < l[j].Name
+	})
+	return l
+}
+
+// verbuche schreibt nach jeder Aufgabe Punkte und nach jedem Spiel den Sieg gut.
+func (g *Game) verbuche() {
+	best := 0
+	for _, p := range g.players {
+		if p.Delta > 0 {
+			g.konto(p).Punkte += p.Delta
+		}
+		best = max(best, p.Score-g.vorher[p.ID])
+	}
+	if !g.items[g.idx].Last || best == 0 {
+		return
+	}
+	for _, p := range g.players {
+		if p.Score-g.vorher[p.ID] == best {
+			g.konto(p).Spiele++
+		}
+	}
+}
+
+func (g *Game) rundensieg() {
+	best := 0
+	for _, p := range g.players {
+		best = max(best, p.Score)
+	}
+	for _, p := range g.players {
+		if best > 0 && p.Score == best {
+			g.konto(p).Runden++
+		}
+	}
+}
+
 type Settings struct {
 	Games []string `json:"games"`
 	Per   int      `json:"per"`
@@ -89,7 +157,7 @@ type Settings struct {
 	Wolke []string `json:"wolke"` // eigene Umfragen, haben Vorrang
 }
 
-var alleSpiele = []string{"quiz", "schaetzen", "musik", "wahrfalsch", "emoji", "reaktion", "tippen", "werwuerde", "pferde", "wolke", "mass"}
+var alleSpiele = []string{"quiz", "schaetzen", "musik", "wahrfalsch", "emoji", "reaktion", "tippen", "werwuerde", "pferde", "wolke", "mass", "rad"}
 
 type Game struct {
 	mu       sync.Mutex
@@ -103,6 +171,9 @@ type Game struct {
 	zugAb    time.Time
 	einsatz  map[int]int // Chips im Pferderennen
 	raus     map[int]bool
+	rad      *Rad
+	abend    map[string]*Abend // Rangliste des Abends, Schlüssel ist der Name
+	vorher   map[int]int       // Punktestand vor dem laufenden Spiel
 	step     int
 	items    []Item
 	idx      int
@@ -321,6 +392,16 @@ func (g *Game) baue() []Item {
 		case "reaktion":
 			for i := 0; i < (n+1)/2; i++ {
 				bl = append(bl, Item{Q: "Warte auf Grün, dann sofort tippen!"})
+			}
+		case "rad":
+			var namen, kats []string
+			for _, x := range f.Gluecksrad {
+				if len(x) >= 2 && radNorm(x[1]) != "" {
+					namen, kats = append(namen, x[1]), append(kats, x[0])
+				}
+			}
+			for _, i := range g.waehle(s, namen, (n+3)/4) {
+				bl = append(bl, Item{Q: "Glücksrad", A: kats[i], B: namen[i]})
 			}
 		case "mass":
 			arten := []string{"winkel", "groesse", "strecke", "kreis", "flaeche"}
@@ -576,6 +657,10 @@ func (g *Game) wechsel(phase string, d time.Duration) {
 
 func (g *Game) zeige() {
 	if g.items[g.idx].First {
+		g.vorher = map[int]int{}
+		for _, p := range g.players {
+			g.vorher[p.ID] = p.Score
+		}
 		g.wechsel("intro", 6*time.Second)
 	} else {
 		g.spiele()
@@ -586,6 +671,12 @@ func (g *Game) spiele() {
 	it := &g.items[g.idx]
 	if it.Song != "" && g.phase != "dj" {
 		g.wechsel("dj", 0) // wartet, bis der DJ den Song gestartet hat
+		return
+	}
+	if it.Game == "rad" {
+		g.answers = map[int]Answer{}
+		g.wechsel("rad", 0)
+		g.radStart()
 		return
 	}
 	g.answers, g.texte = map[int]Answer{}, map[int][]string{}
@@ -680,6 +771,10 @@ func (g *Game) werte() {
 			} else if pos[int(a.V)] == zweiter {
 				gib(id, 300)
 			}
+		}
+	case "rad":
+		for id, v := range g.rad.stand {
+			gib(id, v)
 		}
 	case "wolke":
 		n := map[string]int{}
@@ -779,6 +874,10 @@ func (g *Game) weiter() {
 		return 0
 	}
 	switch g.phase {
+	case "rad":
+		if g.rad.status != "dreht" && g.rad.status != "fertig" {
+			g.radNaechste("Weiter geht’s")
+		}
 	case "intro", "dj":
 		g.spiele()
 	case "play", "race":
@@ -800,9 +899,11 @@ func (g *Game) weiter() {
 			return
 		}
 		g.werte()
+		g.verbuche()
 		g.wechsel("reveal", auto(9*time.Second))
 	case "reveal":
 		if g.idx == len(g.items)-1 {
+			g.rundensieg()
 			g.wechsel("final", 0)
 		} else if g.items[g.idx].Last {
 			g.wechsel("board", auto(9*time.Second))
@@ -835,6 +936,9 @@ func (g *Game) pause(an bool) {
 	if !g.end.IsZero() {
 		g.end = g.end.Add(d)
 	}
+	if g.phase == "rad" {
+		g.rad.bis = g.rad.bis.Add(d)
+	}
 	for id, a := range g.answers {
 		a.T = a.T.Add(d)
 		g.answers[id] = a
@@ -845,6 +949,10 @@ func (g *Game) tick() {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if g.paused {
+		return
+	}
+	if g.phase == "rad" {
+		g.radTick()
 		return
 	}
 	if g.phase == "play" && g.items[g.idx].Game != "tippen" {
@@ -903,6 +1011,9 @@ func (g *Game) gemeinsam() M {
 	if g.phase != "lobby" && g.phase != "final" {
 		it := g.items[g.idx]
 		m["game"], m["nr"], m["von"] = it.Game, g.idx+1, len(g.items)
+		if g.phase == "rad" {
+			m["rad"] = g.radInfo()
+		}
 		if g.phase == "race" {
 			m["opts"], m["zuege"], m["etappen"] = it.Opts, g.rennen[:g.gelaufen()], etappen
 			if g.set.Hand {
@@ -928,6 +1039,9 @@ func (g *Game) gemeinsam() M {
 		}
 		if g.phase == "play" || g.phase == "reveal" {
 			m["q"], m["opts"], m["unit"] = it.Q, it.Opts, it.Unit
+			if it.Game == "rad" {
+				m["q"] = it.B
+			}
 			if it.Art != "" {
 				m["art"], m["a"], m["b"] = it.Art, it.A, it.B
 			}
@@ -1003,7 +1117,7 @@ func lies(w http.ResponseWriter, r *http.Request, v any) bool {
 		fehler(w, 400, "Ungültige Anfrage")
 		return false
 	}
-	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192)).Decode(v) != nil {
+	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 16384)).Decode(v) != nil {
 		fehler(w, 400, "Ungültige Anfrage")
 		return false
 	}
@@ -1076,6 +1190,11 @@ func (g *Game) routen() http.Handler {
 			}
 			name = basis + " " + strconv.Itoa(i)
 		}
+		if alt, neu := strings.ToLower(p.Name), strings.ToLower(name); p.Name != "" && alt != neu && g.abend[alt] != nil && g.abend[neu] == nil {
+			g.abend[neu] = g.abend[alt] // Umbenennen nimmt die Siege mit
+			delete(g.abend, alt)
+			g.abend[neu].Name, g.abend[neu].Emoji = name, em
+		}
 		p.Name, p.Emoji, p.Seen = name, em, time.Now()
 		antwort(w, M{"token": in.Token})
 	})
@@ -1119,6 +1238,7 @@ func (g *Game) routen() http.Handler {
 		antwort(w, M{"ok": true})
 	})
 
+	mux.HandleFunc("/api/rad", g.radRoute)
 	mux.HandleFunc("/api/pin", func(w http.ResponseWriter, r *http.Request) {
 		var in struct{ Pin, Token string }
 		if !lies(w, r, &in) {
@@ -1160,6 +1280,9 @@ func (g *Game) routen() http.Handler {
 		m := g.gemeinsam()
 		m["name"], m["emoji"], m["score"], m["delta"], m["host"] = p.Name, p.Emoji, p.Score, p.Delta, p.Host
 		m["pin"] = g.pin != ""
+		if g.rad != nil && (g.phase == "rad" || g.phase == "reveal") {
+			m["dran"], m["stand"] = g.rad.reihe[max(0, g.rad.am)] == p.ID, g.rad.stand[p.ID]
+		}
 		if p.Host && (g.phase == "dj" || g.phase == "play") {
 			m["song"] = g.items[g.idx].Song
 		}
@@ -1286,9 +1409,13 @@ func (g *Game) routen() http.Handler {
 		m["players"], m["problem"] = ps, g.problem
 		if g.phase == "lobby" {
 			m["urls"], m["songs"], m["cloud"] = adressen(g.port), len(g.eigeneMusik()), g.extern != ""
+			m["abend"] = g.rangliste()
 			if g.extern != "" {
 				m["urls"] = []string{g.extern}
 			}
+		}
+		if g.rad != nil && (g.phase == "rad" || g.phase == "reveal" && g.items[g.idx].Game == "rad") {
+			m["radstand"] = g.radStand()
 		}
 		if g.phase == "play" || g.phase == "reveal" {
 			it := g.items[g.idx]
@@ -1325,6 +1452,7 @@ func (g *Game) routen() http.Handler {
 			ID                 int
 			An                 bool
 			Set                *Settings
+			Abend              []Abend
 		}
 		if !lies(w, r, &in) {
 			return
@@ -1374,6 +1502,25 @@ func (g *Game) routen() http.Handler {
 			}
 			g.pause(false)
 			g.weiter()
+		case "abend": // Fernseher stellt die Rangliste nach einem Neustart wieder her
+			if tv && len(g.abend) == 0 && len(in.Abend) <= 80 {
+				for i := range in.Abend {
+					a := in.Abend[i]
+					a.Name, a.Emoji = kuerze(a.Name, 20), kuerze(a.Emoji, 8)
+					if a.Name != "" {
+						g.abend[strings.ToLower(a.Name)] = &a
+					}
+				}
+			}
+		case "abendneu":
+			if tv {
+				g.abend = map[string]*Abend{}
+			}
+		case "radende":
+			if g.phase == "rad" {
+				g.pause(false)
+				g.radEnde()
+			}
 		case "offen":
 			g.set.Offen = in.An
 		case "pause":
@@ -1438,7 +1585,7 @@ func main() {
 	if d := os.Getenv("PARTY_DIR"); d != "" {
 		dir = d
 	}
-	g := &Game{key: zufall(), players: map[string]*Player{}, phase: "lobby", step: 1, used: map[string]bool{}, dir: dir,
+	g := &Game{key: zufall(), players: map[string]*Player{}, phase: "lobby", step: 1, abend: map[string]*Abend{}, used: map[string]bool{}, dir: dir,
 		answers: map[int]Answer{}, set: Settings{alleSpiele, 3, true, true, true, true, false, []string{}}}
 	if k := os.Getenv("PARTY_KEY"); k != "" {
 		g.key = k

@@ -10,7 +10,7 @@
 .nogap .leute>*,.nogap .zeile>*,.nogap .spiele>*{margin-bottom:calc(.5*var(--u))}
 html,body{height:100%;margin:0;overflow:hidden}
 body{background:var(--nacht);color:#fff;font-family:Bahnschrift,"Segoe UI",system-ui,sans-serif;font-size:calc(1.7*var(--u));line-height:1.25;transition:background .4s}
-#app{height:100%;padding:calc(2.6*var(--u)) calc(3.4*var(--u));display:flex;flex-direction:column;gap:calc(1.6*var(--u))}
+#app{position:relative;z-index:1;height:100%;padding:calc(3.8*var(--u)) calc(3.8*var(--u)) calc(1.8*var(--u));display:flex;flex-direction:column;gap:calc(1.6*var(--u))}
 h1{font-size:calc(5.6*var(--u));line-height:1.04;margin:0;font-weight:800;text-wrap:balance}
 h2{font-size:calc(3.9*var(--u));line-height:1.12;margin:0;font-weight:700;text-wrap:balance}
 p{margin:0}
@@ -22,14 +22,16 @@ button:hover{background:#ffffff3a}
 .qr{background:#fff;border-radius:calc(1.2*var(--u));padding:calc(1*var(--u));line-height:0}.qr svg{width:100%;height:100%;display:block}
 /* Lobby */
 .lobby{flex:1;display:grid;grid-template-columns:auto 1fr;gap:calc(4*var(--u));min-height:0}
-.links{display:flex;flex-direction:column;gap:calc(1.2*var(--u));width:calc(30*var(--u))}
-.links .qr{width:calc(27*var(--u));height:calc(27*var(--u))}
+.links h2{font-size:calc(3.1*var(--u))}.links{display:flex;flex-direction:column;gap:calc(1.2*var(--u));width:calc(30*var(--u))}
+.links .qr{width:calc(22*var(--u));height:calc(22*var(--u))}
 .paar{display:flex;gap:calc(1.4*var(--u))}.paar>div{width:calc(16*var(--u))}.paar .qr{width:calc(16*var(--u));height:calc(16*var(--u))}
 .links.zwei{width:calc(34*var(--u))}
 .adr{font-size:calc(1.9*var(--u));font-weight:700;color:var(--gelb);overflow-wrap:anywhere}
 .rechts{display:flex;flex-direction:column;gap:calc(1.8*var(--u));min-width:0;min-height:0}
+.oben{flex:1;min-height:0;display:flex;align-items:flex-start}.oben .leute{height:100%}
+.abend{width:calc(29*var(--u));flex:none;margin-left:calc(2*var(--u));background:#ffffff14;border-radius:calc(1.2*var(--u));padding:calc(1*var(--u)) calc(1.4*var(--u))}.abend h2{font-size:calc(1.9*var(--u))}.abend table{font-size:calc(1.55*var(--u))}.abend td,.abend th{padding:calc(.18*var(--u)) calc(.5*var(--u))}.abend td:first-child{width:1.6em}.abend td:nth-child(2){max-width:calc(14*var(--u));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;width:100%}.abend th{text-align:right;font-size:calc(1.2*var(--u))}.abend p{font-size:calc(1.05*var(--u));margin-top:.4em;opacity:.85}
 .leute{display:flex;flex-wrap:wrap;gap:calc(.8*var(--u));align-content:flex-start;flex:1;overflow:auto;min-height:0}
-.leute button{font-size:calc(1.9*var(--u))}.leute .weg{opacity:.45}
+.leute button{font-size:calc(1.6*var(--u));padding:calc(.5*var(--u)) calc(1*var(--u))}.leute .weg{opacity:.45}
 .spiele{display:flex;flex-wrap:wrap;gap:calc(.6*var(--u))}.spiele button{font-size:calc(1.4*var(--u))}
 .spiele [aria-pressed=true]{background:#fff;color:var(--nacht)}
 .spiele [aria-pressed=false]{opacity:.75}
@@ -66,9 +68,28 @@ td{padding:calc(.45*var(--u)) calc(1*var(--u));border-bottom:1px solid #ffffff33
 .chip{display:inline-block;font-size:calc(1.6*var(--u));font-weight:700;background:#0000004d;border-radius:99px;padding:.15em .7em;margin:0 .3em .3em 0}.da .chip{opacity:1;filter:none}.da .chip.weg{opacity:.4;text-decoration:line-through}.da .chip.offen{background:var(--gelb);color:var(--nacht)}
 .ziel{position:absolute;right:0;top:0;bottom:0;width:12.5%;background:repeating-conic-gradient(#fff3 0 25%,#0003 0 50%) 0 0/calc(2*var(--u)) calc(2*var(--u))}
 .wolke{flex:1;min-height:0;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:.1em .5em;overflow:hidden}.wolke button{background:none;padding:0 .1em;line-height:1.1;font-weight:800}
+#deko{position:fixed;top:0;left:0;right:0;bottom:0;z-index:0;pointer-events:none;overflow:hidden}
+#himmel{position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(#0d0b2e 0%,#241a56 48%,#6b2f6e 80%,#c2585a 100%);opacity:0;transition:opacity .8s}
+.lob #himmel{opacity:1}
+#stadt{position:absolute;left:0;bottom:0;width:100%;height:calc(15*var(--u));color:#00000038}.lob #stadt{color:#0a0820}
+#stadt .f{opacity:0}.lob #stadt .f{opacity:1}
+#baum{position:absolute;left:calc(3*var(--u));bottom:0;width:calc(10.8*var(--u));height:calc(13.6*var(--u));display:none}.lob #baum{display:block}
+#funken{position:absolute;top:0;left:0;width:100%;height:70%;display:none}.lob #funken{display:block}
+.lk{position:absolute;overflow:visible}
+.b0{animation:gl 2.4s ease-in-out infinite}.b1{animation:gl 2.4s ease-in-out -.8s infinite}.b2{animation:gl 2.4s ease-in-out -1.6s infinite}
+@keyframes gl{0%,100%{opacity:1}50%{opacity:.35}}
+.radb{flex:1;min-height:0;display:flex;align-items:center}
+.radl{position:relative;width:calc(31*var(--u));height:calc(31*var(--u));flex:none;margin-right:calc(3*var(--u))}
+.radl svg{width:100%;height:100%;display:block}.radl .dreh{transition:transform 4.2s cubic-bezier(.12,.7,.1,1)}
+.radl:after{content:"";position:absolute;top:calc(-.8*var(--u));left:50%;margin-left:calc(-1.2*var(--u));border:calc(1.2*var(--u)) solid transparent;border-top:calc(2.6*var(--u)) solid #fff;border-bottom:0}
+.radr{flex:1;min-width:0;text-align:center}
+.tafel{display:flex;flex-wrap:wrap;justify-content:center;margin:calc(1.4*var(--u)) 0}.tafel span{display:flex;margin:0 calc(.9*var(--u)) calc(.7*var(--u))}
+.tafel i{font-style:normal;font-weight:800;width:var(--k);height:calc(var(--k)*1.28);font-size:calc(var(--k)*.72);margin:0 calc(.12*var(--u));border-radius:calc(.4*var(--u));background:#fff;color:var(--nacht);display:grid;place-content:center}.tafel .zu{background:#ffffff30;box-shadow:inset 0 0 0 calc(.15*var(--u)) #ffffff66}
 .podest{display:flex;align-items:flex-end;justify-content:center;gap:calc(1.6*var(--u))}
 .podest div{width:calc(20*var(--u));border-radius:calc(1.2*var(--u)) calc(1.2*var(--u)) 0 0;background:#ffffff24;padding:calc(1.4*var(--u));text-align:center;font-weight:700;font-size:calc(2.2*var(--u))}
 .podest div:nth-child(2){background:var(--gelb);color:var(--nacht)}.podest .e{font-size:calc(6*var(--u));line-height:1.15;display:block}
+.lob #app .links{padding-bottom:0}.lob .abend,.lob .leute button,.lob .spiele button:not(.los):not([aria-pressed=true]){background:#0b0928b8}.lob .zeile{gap:calc(.6*var(--u))}.lob .spiele [aria-pressed=false]{opacity:1;color:#c9c5ea}
+#uhr{font-weight:700}.lob .rechts h1{font-size:calc(4.6*var(--u))}
 #steuer{position:fixed;right:calc(1.2*var(--u));top:calc(1*var(--u));display:flex;gap:6px;opacity:0;transition:opacity .2s;z-index:5;background:#000a;padding:8px;border-radius:12px}
 body.maus #steuer,#steuer:focus-within{opacity:1}
 #hinweis{position:fixed;left:50%;bottom:calc(2*var(--u));transform:translateX(-50%);background:#fff;color:var(--nacht);padding:.6em 1.2em;border-radius:99px;font-weight:700;z-index:9;max-width:90vw}
@@ -77,12 +98,13 @@ body.maus #steuer,#steuer:focus-within{opacity:1}
 #mitternacht.an{display:grid}#mitternacht b{font-size:calc(26*var(--u));line-height:1;color:var(--gelb);font-variant-numeric:tabular-nums}
 body>canvas{position:fixed;top:0;left:0;pointer-events:none;z-index:9}
 dialog{border:0;border-radius:18px;background:#fff;color:var(--nacht);padding:28px;width:min(620px,92vw);font-size:18px}
+dialog .sw{display:flex;align-items:center;font-weight:500;margin:10px 0}dialog .sw input{width:22px;height:22px;margin:0 12px 0 0;flex:none}
 dialog::backdrop{background:#000a}dialog label{display:block;margin:14px 0 4px;font-weight:700}
 dialog textarea{font:inherit;color:inherit}dialog input,dialog select,dialog textarea{width:100%;padding:10px;border:2px solid #aab;border-radius:10px;background:#fff}
 dialog button{background:#e6e6f0;padding:10px 18px;border-radius:10px}dialog button:hover{background:#d5d5e6}dialog .los{background:var(--gelb)}
 dialog .zeile{gap:10px;margin-top:20px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><div id="app"></div>
+</style></head><body><div id="deko" aria-hidden="true"><div id="himmel"></div><canvas id="funken"></canvas><svg id="stadt" viewBox="0 0 1920 290" preserveAspectRatio="xMidYMax slice"></svg><svg id="baum" viewBox="0 0 290 370"></svg></div><div id="app"></div>
 <div id="steuer"><button data-a="next" title="Leertaste">Weiter</button><button data-a="pause" title="P">Pause</button><button data-a="voll" title="F">Vollbild</button><button data-a="ende">Spiel abbrechen</button></div>
 <div id="hinweis" role="status"></div><div id="mitternacht"></div>
 <dialog id="dlg"></dialog>
@@ -155,7 +177,8 @@ const G = {
   werwuerde: ["Wer würde eher?", "Stimmt ab. Punkte gibt es, wenn du bei der Mehrheit liegst.", "#6d1f7a", "👀"],
   pferde: ["Pferderennen", "Setz auf eine Farbe und behalte sie für dich. Mit Chips kannst du erhöhen, mitgehen oder bluffen.", "#14532d", "🐎"],
   wolke: ["Wortwolke", "Schreib bis zu drei Begriffe. Punkte gibt es, wenn andere dasselbe denken.", "#1d3f72", "💬"],
-  mass: ["Augenmaß", "Winkel, Größen, Kreise: Stell es auf deinem Handy so genau ein, wie du kannst.", "#3d2a6b", "📐"]
+  mass: ["Augenmaß", "Winkel, Größen, Kreise: Stell es auf deinem Handy so genau ein, wie du kannst.", "#3d2a6b", "📐"],
+  rad: ["Glücksrad", "Dreh das Rad, rate Buchstaben und löse das Rätsel.", "#5a1846", "🎡"]
 };
 const SYM = ["♠", "♥", "♦", "♣"], SF = [1, 0, 2, 3];
 let S = null, shown = "", adresse = "", basis = 0, bild = 0;
@@ -190,6 +213,7 @@ async function pinSeite() {
     } catch (e) {
     }
   }
+  document.body.classList.add("lob");
   document.body.style.background = "";
   $.innerHTML = '<form class="buehne mitte" id="pf"><h1>Partyspiel</h1><h2>Bitte die PIN eingeben</h2><input id="pi" type="tel" autocomplete="off" aria-label="PIN" style="font-size:calc(6*var(--u));width:calc(34*var(--u));text-align:center;color:#17153b;background:#fff;border:0;border-radius:calc(1*var(--u));padding:.2em"><button class="los" style="font-size:calc(3*var(--u))">Fernseher starten</button></form>';
   document.getElementById("pi").focus();
@@ -326,6 +350,185 @@ function zweiSp(z) {
   const h = z.length > 8 ? Math.ceil(z.length / 2) : z.length;
   return z.length > 8 ? '<div class="zwei-sp">'.concat(tab(z.slice(0, h))).concat(tab(z.slice(h)), "</div>") : tab(z);
 }
+/* ---------- Glücksrad ---------- */
+let radNr = 0, radWinkel = 0, radText = "";
+const RF = ["#e4344f", "#1f6fe0", "#b86a00", "#13854a", "#7b3fd0", "#0f8a94"];
+function radBuehne(s) {
+  const fe = s.rad.felder, n = fe.length, w = 360 / n;
+  const teile = fe.map((f, i) => {
+    const a = (i - 0.5) * w * Math.PI / 180, b = (i + 0.5) * w * Math.PI / 180, t = f === -1 ? "Bankrott" : f === 0 ? "Aussetzen" : f;
+    return '<path d="M0 0L' + 96 * Math.sin(a) + " " + -96 * Math.cos(a) + "A96 96 0 0 1 " + 96 * Math.sin(b) + " " + -96 * Math.cos(b) + 'Z" fill="' + (f === -1 ? "#111" : f === 0 ? "#777" : RF[i % 6]) + '" stroke="#fff" stroke-width="1"/><text transform="rotate(' + i * w + ') translate(0 -88) rotate(90)" x="0" y="0" fill="#fff" font-weight="800" font-size="' + (f <= 0 ? 11 : 17) + '" dominant-baseline="central">' + t + "</text>";
+  }).join("");
+  radNr = s.rad.drehNr;
+  radWinkel = radNr ? 360 - s.rad.feld * w : 0;
+  radText = "";
+  $.innerHTML = kopf(s) + '<div class="radb"><div class="radl"><svg viewBox="-100 -100 200 200"><circle r="99" fill="#ffd23f"/><g class="dreh" id="rd" style="transform:rotate(' + radWinkel + 'deg)">' + teile + '</g><circle r="13" fill="#ffd23f"/><circle r="8" fill="#17153b"/></svg></div><div class="radr"><h2 id="rk"></h2><div class="tafel" id="rt"></div><h2 id="rn" style="color:var(--gelb)"></h2><p id="rx" style="font-size:calc(2.2*var(--u));min-height:2.6em;margin-top:.4em"></p></div></div><div class="fuss"><div class="da" id="rs" style="max-height:calc(8*var(--u))"></div>' + (adresse ? '<div class="mini"><span>Später dazu?<br>Einfach scannen</span>' + qr(adresse) + "</div>" : "") + "</div>";
+}
+function radZug(s) {
+  const r = s.rad, rd = document.getElementById("rd");
+  if (!rd) return;
+  if (r.drehNr !== radNr) {
+    radNr = r.drehNr;
+    const ziel = 360 - r.feld * (360 / r.felder.length);
+    radWinkel += 1800 + ((ziel - radWinkel % 360) + 360) % 360;
+    rd.style.transform = "rotate(" + radWinkel + "deg)";
+    if (ac && ac.state === "running") for (let i = 0, t = 0; i < 34; i++) {
+      t += 0.045 + Math.pow(i / 34, 3) * 0.32;
+      if (t < 4.2) note(900, ac.currentTime + t, 0.04, 0.08, "square");
+    }
+  }
+  const setz = (id, t) => {
+    const e = document.getElementById(id);
+    if (e.textContent !== t) e.textContent = t;
+  };
+  setz("rk", r.kat);
+  setz("rn", r.status === "fertig" ? "Gelöst!" : r.name + " ist dran" + (r.status !== "dreht" && r.bis < 11e3 ? " – noch " + Math.ceil(r.bis / 1e3) : ""));
+  setz("rx", r.text + (r.benutzt && r.status !== "dreht" ? "  ·  Schon geraten: " + r.benutzt.split("").join(" ") : ""));
+  if (r.text !== radText) {
+    if (radText && r.status !== "dreht") klang(/Punkte/.test(r.text) ? ["C5", "E5", "G5"] : ["D#4", "C4"]);
+    radText = r.text;
+  }
+  const rt = document.getElementById("rt");
+  if (rt.dataset.b !== r.brett) {
+    rt.dataset.b = r.brett;
+    const w = r.brett.split(" "), lang = Math.max.apply(null, w.map((x) => x.length)), k = Math.min(r.brett.length > 22 ? 3.8 : 4.6, 50 / lang - 0.3);
+    rt.style.setProperty("--k", "calc(" + k.toFixed(2) + "*var(--u))");
+    rt.innerHTML = w.map((x) => "<span>" + x.split("").map((c) => '<i class="' + (c === "_" ? "zu" : "") + '">' + (c === "_" ? "" : esc(c)) + "</i>").join("") + "</span>").join("");
+  }
+  const h = (s.radstand || []).map((x) => '<b class="chip ' + (x.id === r.am ? "offen" : "") + '">' + esc(P(x.id).emoji) + " " + esc(P(x.id).name) + " " + x.v + "</b>").join("");
+  const rs = document.getElementById("rs");
+  if (rs.dataset.h !== h) {
+    rs.dataset.h = h;
+    rs.innerHTML = h;
+  }
+}
+/* ---------- Silvester-Deko ---------- */
+(function deko() {
+  const F = ["#ffd23f", "#ff5d73", "#4cc3ff", "#5fe08f"], D = document.getElementById("deko");
+  const kette = (n, L, tief) => {
+    // Lichterkette entlang einer Strecke der Länge L mit n Bögen
+    const b = L / n;
+    let p = "M0 0", l = "";
+    for (let i = 0; i < n; i++) {
+      p += "Q" + (i + 0.5) * b + " " + tief * 2 + " " + (i + 1) * b + " 0";
+      for (let j = 0; j < 5; j++) {
+        const t = (j + 0.5) / 5, x = (i + t) * b, y = 4 * tief * t * (1 - t), f = F[(i * 5 + j) % 4];
+        l += '<g class="b' + (i * 5 + j) % 3 + '"><circle cx="' + x.toFixed(1) + '" cy="' + (y + 9).toFixed(1) + '" r="15" fill="' + f + '" opacity=".22"/><ellipse cx="' + x.toFixed(1) + '" cy="' + (y + 9).toFixed(1) + '" rx="6" ry="8" fill="' + f + '"/></g>';
+      }
+    }
+    return '<path d="' + p + '" fill="none" stroke="#0b2417" stroke-width="4"/>' + l;
+  };
+  const oben = '<svg class="lk" viewBox="0 0 1920 60" preserveAspectRatio="none" style="top:0;left:0;width:100%;height:calc(3.1*var(--u))">' + kette(8, 1920, 30) + "</svg>";
+  const seite = (lr) => '<svg class="lk" viewBox="0 0 60 1080" preserveAspectRatio="none" style="top:0;' + lr + ':0;width:calc(3.1*var(--u));height:100%"><g transform="' + (lr === "left" ? "matrix(0 1 1 0 0 0)" : "matrix(0 1 -1 0 60 0)") + '">' + kette(5, 1080, 26) + "</g></svg>";
+  D.insertAdjacentHTML("beforeend", oben + seite("left") + seite("right"));
+  // Essener Skyline: Häuser, Münster, Zeche Zollverein, Rathaus, RWE-Turm, Alte Synagoge
+  let h = "", f = "", z = 7;
+  const zf = () => (z = z * 16807 % 2147483647) / 2147483647;
+  const licht = (x, y, w, t, dx, dy) => {
+    for (let a = x + dx * 0.6; a < x + w - dx * 0.6; a += dx) for (let b = y + dy * 0.7; b < t - 8; b += dy) if (zf() < 0.42) f += '<rect x="' + a.toFixed(0) + '" y="' + b.toFixed(0) + '" width="' + (dx * 0.42).toFixed(0) + '" height="' + (dy * 0.45).toFixed(0) + '"/>';
+  };
+  const haus = (x, w, hoch, dx, dy) => {
+    h += '<rect x="' + x + '" y="' + (290 - hoch) + '" width="' + w + '" height="' + hoch + '"/>';
+    licht(x, 290 - hoch, w, 290, dx || 16, dy || 18);
+  };
+  for (let x = -10; x < 1930; ) {
+    const w = 38 + zf() * 46, t = 34 + zf() * 46;
+    haus(Math.round(x), Math.round(w), Math.round(t));
+    if (zf() < 0.5) h += '<path d="M' + x.toFixed(0) + " " + (291 - t).toFixed(0) + "l" + (w / 2).toFixed(0) + " -20l" + (w / 2).toFixed(0) + ' 20z"/>';
+    x += w - 1;
+  }
+  haus(395, 62, 120);
+  // Münster
+  h += '<path d="M352 290v-110l12 -14v-22l10 -34l10 34v22l12 14v110z"/><path d="M300 290v-62l22 -18h40v80z"/>';
+  // Zeche Zollverein, Schacht XII: Doppelbock-Fördergerüst
+  h += '<path d="M560 290v-66h120v66zM820 290v-84h96v84z"/><g fill="none" stroke="currentColor" stroke-width="9"><path d="M640 290L728 62M836 290L748 62M694 290V62M782 290V62M664 230H812M676 190H800M694 150H782M694 110H782M672 62H804"/><path stroke-width="4" d="M694 230L782 190M782 230L694 190M694 190L782 150M782 190L694 150M694 150L782 110M782 150L694 110M694 110L782 62M782 110L694 62"/><circle cx="712" cy="38" r="21" stroke-width="6"/><circle cx="764" cy="38" r="21" stroke-width="6"/><path stroke-width="3" d="M691 38H733M712 17V59M743 38H785M764 17V59"/></g>';
+  licht(560, 224, 120, 290, 18, 20);
+  licht(820, 206, 96, 290, 18, 20);
+  // Rathaus
+  haus(1010, 54, 206, 13, 14);
+  haus(1062, 66, 226, 13, 14);
+  haus(1126, 40, 190, 13, 14);
+  // RWE-Turm mit Dachring und Antenne
+  haus(1262, 66, 236, 11, 13);
+  h += '<rect x="1248" y="44" width="94" height="7" rx="3"/><path d="M1293 44V6h4v38z"/>';
+  haus(1345, 52, 168, 13, 15);
+  haus(1420, 74, 142, 14, 16);
+  // Alte Synagoge
+  h += '<path d="M1560 290v-74h26v-16q0 -44 46 -50v-12h6v12q46 6 46 50v16h26v74z"/>';
+  haus(1745, 58, 152, 14, 16);
+  haus(1830, 70, 112);
+  document.getElementById("stadt").innerHTML = '<g fill="currentColor" color="inherit">' + h + '</g><g class="f" fill="#ffd98a" opacity=".85">' + f + "</g>";
+  // Weihnachtsbaum
+  let b = '<rect x="130" y="325" width="30" height="45" fill="#5b3620"/>';
+  [["#0f5a35", 330, 138, 150], ["#127043", 268, 116, 130], ["#168450", 206, 92, 112], ["#1b9a5e", 146, 66, 96]].forEach((e) => {
+    b += '<path d="M145 ' + (e[1] - e[3]) + "L" + (145 + e[2]) + " " + e[1] + "Q145 " + (e[1] + 22) + " " + (145 - e[2]) + " " + e[1] + 'Z" fill="' + e[0] + '"/>';
+  });
+  [[100, 140], [150, 128], [188, 142], [82, 196], [130, 180], [176, 188], [212, 202], [56, 258], [104, 240], [152, 248], [200, 240], [236, 262], [36, 322], [84, 304], [134, 312], [184, 302], [232, 316], [262, 326]].forEach((k, i) => {
+    b += '<g class="b' + i % 3 + '"><circle cx="' + k[0] + '" cy="' + k[1] + '" r="12" fill="' + F[i % 4] + '" opacity=".25"/><circle cx="' + k[0] + '" cy="' + k[1] + '" r="6.5" fill="' + F[i % 4] + '"/></g>';
+  });
+  b += '<path class="b0" d="M145 14l9 20l22 2l-16 15l5 22l-20 -11l-20 11l5 -22l-16 -15l22 -2z" fill="#ffd23f"/>';
+  document.getElementById("baum").innerHTML = b;
+  // Sparsames Feuerwerk auf der Startseite
+  const c = document.getElementById("funken"), x = c.getContext("2d");
+  c.width = 960;
+  c.height = 378;
+  let teile = [], naechste = 0, vor = 0;
+  if (!matchMedia("(prefers-reduced-motion:reduce)").matches) setInterval(() => {
+    if (!document.body.classList.contains("lob") || document.hidden) return;
+    const n = Date.now();
+    if (n > naechste) {
+      naechste = n + 2200 + Math.random() * 2600;
+      const px = 60 + Math.random() * 840, py = 50 + Math.random() * 150, f2 = F[Math.random() * 4 | 0];
+      for (let i = 0; i < 34; i++) {
+        const w = i / 34 * 6.283, v = 1.5 + Math.random() * 1.9;
+        teile.push({ x: px, y: py, a: Math.cos(w) * v, b: Math.sin(w) * v, l: 1, f: f2 });
+      }
+    }
+    if (!teile.length && !vor) return;
+    vor = teile.length;
+    x.clearRect(0, 0, 960, 378);
+    teile = teile.filter((t) => t.l > 0);
+    teile.forEach((t) => {
+      t.x += t.a;
+      t.y += t.b;
+      t.b += 0.028;
+      t.a *= 0.985;
+      t.l -= 0.019;
+      x.globalAlpha = Math.max(0, t.l) * 0.8;
+      x.fillStyle = t.f;
+      x.fillRect(t.x, t.y, 3, 3);
+    });
+  }, 40);
+})();
+function abendTafel(s) {
+  const l = s.abend || [];
+  if (!l.length) return "";
+  return '<div class="abend"><h2>Siege heute Abend</h2><table><tr><th></th><th></th><th>Spiele</th><th>Runden</th></tr>' + l.slice(0, lade("wlan_n") ? 5 : 6).map((a, i) => "<tr><td>" + (i + 1) + "</td><td>" + esc(a.emoji) + " " + esc(a.name) + '</td><td class="z">' + a.spiele + '</td><td class="z">' + a.runden + "</td></tr>").join("") + "</table></div>";
+}
+/* Die Rangliste liegt zusätzlich im Fernseher, falls der Server neu startet. */
+let abendVersuch = false;
+function abendSichern(s) {
+  if (s.phase !== "lobby" || !s.abend) return;
+  if (abendSichern.sperre) {
+    if (!s.abend.length) abendSichern.sperre = false;
+    return;
+  }
+  if (s.abend.length) {
+    abendVersuch = false;
+    const t = JSON.stringify(s.abend);
+    if (t !== abendSichern.alt) {
+      abendSichern.alt = t;
+      merke("abend", JSON.stringify({ zeit: Date.now(), liste: s.abend }));
+    }
+  } else if (!abendVersuch) {
+    abendVersuch = true;
+    try {
+      const a = JSON.parse(lade("abend") || "null");
+      if (a && a.liste.length && Date.now() - a.zeit < 18 * 36e5) host("abend", { abend: a.liste });
+    } catch (e) {
+    }
+  }
+}
 function lobby(s) {
   var _a;
   document.body.style.background = "";
@@ -333,19 +536,12 @@ function lobby(s) {
   adresse = u;
   const w = wifi();
   const code = u ? qr(u) : "<h2>Kein Netzwerk gefunden</h2><p>Verbinde diesen Laptop mit dem WLAN.</p>";
-  $.innerHTML = '<div class="lobby"><div class="links '.concat(w ? "zwei" : "", '"><h2>Scannen und mitspielen</h2>\n  ').concat(w ? '<div class="paar"><div>'.concat(qr(w), '<p style="margin-top:.6em"><b>1.</b> Ins WLAN „').concat(esc(lade("wlan_n")), "“</p></div><div>").concat(code, '<p style="margin-top:.6em"><b>2.</b> Mitspielen</p></div></div>') : code + "<p>".concat(s.cloud ? "Geht mit WLAN und mit mobilen Daten." : "Dein Handy muss im selben WLAN sein.", "</p>"), '\n  <p class="adr">').concat(esc(u.replace(/^https?:\/\//, "")), '</p><p id="uhr"></p></div>\n  <div class="rechts"><h1>').concat(s.players.length ? s.players.length + (s.players.length === 1 ? " Person ist" : " Leute sind") + " dabei" : "Wer spielt mit?", '</h1>\n  <div class="leute">').concat(s.players.map((p) => '<button data-p="'.concat(p.id, '" class="').concat(p.da ? "" : "weg", '">').concat(esc(p.emoji), " ").concat(esc(p.name)).concat(p.host ? " 👑" : "", "</button>")).join("") || "<p>Sobald jemand den Code scannt, erscheint der Name hier.</p>", '</div>\n  <div class="spiele">').concat(Object.keys(G).map((k) => '<button data-g="'.concat(k, '" aria-pressed="').concat(s.set.games.includes(k), '">').concat(G[k][3], " ").concat(G[k][0]).concat(k === "musik" && s.songs >= 4 ? " (".concat(s.songs, " Songs)") : "", "</button>")).join(""), '</div>\n  <div class="zeile spiele">').concat([[2, "Kurz"], [3, "Mittel"], [5, "Lang"]].map(([n, t]) => '<button data-n="'.concat(n, '" aria-pressed="').concat(s.set.per === n, '">').concat(t, "</button>")).join(""), '<button data-auto aria-pressed="').concat(s.set.auto, '">Läuft automatisch</button><button data-dj aria-pressed="').concat(s.set.dj, '">🎧 2000er-Hits mit DJ</button><button data-hand aria-pressed="').concat(s.set.hand, '">🐎 Karten selbst aufdecken</button><button data-chips aria-pressed="').concat(s.set.chips && s.set.hand, '">🪙 Rennen mit Chips</button><button data-ein>WLAN &amp; Einstellungen</button></div>\n  <div class="zeile"><button class="los" data-start style="font-size:calc(2.8*var(--u))">Spiel starten</button><button data-voll>Vollbild</button></div></div></div>');
+  $.innerHTML = '<div class="lobby"><div class="links '.concat(w ? "zwei" : "", '"><h2>Scannen und mitspielen</h2>\n  ').concat(w ? '<div class="paar"><div>'.concat(qr(w), '<p style="margin-top:.6em"><b>1.</b> Ins WLAN „').concat(esc(lade("wlan_n")), "“</p></div><div>").concat(code, '<p style="margin-top:.6em"><b>2.</b> Mitspielen</p></div></div>') : code + "<p>".concat(s.cloud ? "Geht mit WLAN und mit mobilen Daten." : "Dein Handy muss im selben WLAN sein.", "</p>"), '\n  <p class="adr">').concat(esc(u.replace(/^https?:\/\//, "")), '</p><p id="uhr"></p></div>\n  <div class="rechts"><h1>').concat(s.players.length ? s.players.length + (s.players.length === 1 ? " Person ist" : " Leute sind") + " dabei" : "Wer spielt mit?", '</h1>\n  <div class="oben"><div class="leute">').concat(s.players.map((p) => '<button data-p="'.concat(p.id, '" class="').concat(p.da ? "" : "weg", '">').concat(esc(p.emoji), " ").concat(esc(p.name)).concat(p.host ? " 👑" : "", "</button>")).join("") || "<p>Sobald jemand den Code scannt, erscheint der Name hier.</p>", "</div>" + abendTafel(s) + '</div>\n  <div class="spiele">').concat(Object.keys(G).map((k) => '<button data-g="'.concat(k, '" aria-pressed="').concat(s.set.games.includes(k), '">').concat(G[k][3], " ").concat(G[k][0]).concat(k === "musik" && s.songs >= 4 ? " (".concat(s.songs, " Songs)") : "", "</button>")).join(""), '</div>\n  <div class="zeile spiele"><button class="los" data-start style="font-size:calc(2.2*var(--u))">Spiel starten</button>').concat([[2, "Kurz"], [3, "Mittel"], [5, "Lang"]].map(([n, t]) => '<button data-n="'.concat(n, '" aria-pressed="').concat(s.set.per === n, '">').concat(t, "</button>")).join(""), '<button data-ein>⚙️ Einstellungen</button><button data-voll style="position:absolute;right:calc(3.8*var(--u));top:calc(4.4*var(--u))">Vollbild</button></div></div></div>');
   $.querySelectorAll("[data-g]").forEach((b) => b.onclick = () => {
     const g = b.dataset.g, a = S.set.games;
     host("set", { set: __spreadProps(__spreadValues({}, S.set), { games: a.includes(g) ? a.filter((x) => x !== g) : [...a, g] }) });
   });
   $.querySelectorAll("[data-n]").forEach((b) => b.onclick = () => host("set", { set: __spreadProps(__spreadValues({}, S.set), { per: +b.dataset.n }) }));
-  $.querySelector("[data-auto]").onclick = () => host("set", { set: __spreadProps(__spreadValues({}, S.set), { auto: !S.set.auto }) });
-  $.querySelector("[data-chips]").onclick = () => host("set", { set: __spreadProps2(__spreadValues2({}, S.set), { chips: !(S.set.chips && S.set.hand), hand: S.set.chips && S.set.hand ? S.set.hand : true }) });
-  $.querySelector("[data-hand]").onclick = () => host("set", { set: __spreadProps2(__spreadValues2({}, S.set), { hand: !S.set.hand }) });
-  $.querySelector("[data-dj]").onclick = () => {
-    if (!S.set.dj && !S.players.some((p) => p.host)) meld("Klick auf einen Namen und mach die Person zur Spielleitung. Sie ist dann DJ.");
-    host("set", { set: __spreadProps(__spreadValues({}, S.set), { dj: !S.set.dj }) });
-  };
   $.querySelector("[data-start]").onclick = () => {
     ton();
     host("start");
@@ -484,6 +680,13 @@ function aufloesung(s) {
   const l = s.loesung, punkte = () => [...s.players].filter((p) => p.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 3).map((p) => "".concat(esc(p.emoji), " ").concat(esc(p.name), " <b>+").concat(p.delta, "</b>")).join(" &nbsp; ") || "Diesmal gibt es keine Punkte.";
   let m;
   const r = (s.rang || []).slice(0, 6);
+  if (s.game === "rad") {
+    const rs = (s.radstand || []).filter((x) => x.v > 0).slice(0, 6);
+    $.innerHTML = kopf(s) + '<div class="buehne"><h2>Die Lösung</h2><h1 style="color:var(--gelb)">' + esc(s.q) + "</h1>" + (rs.length ? tab(rs.map((x, i) => [i + 1, P(x.id).emoji + " " + P(x.id).name, "+" + x.v])) : "<p>Diesmal hat niemand Punkte geholt.</p>") + "</div>";
+    klang(["E5", "G5", "C6"]);
+    konfetti(3);
+    return;
+  }
   if (s.game === "wolke") {
     $.innerHTML = kopf(s) + '<h1 style="font-size:calc(4*var(--u))" class="mitte">'.concat(esc(s.q), '</h1><div class="wolke" id="wo"></div><p class="mitte" style="font-size:calc(2.2*var(--u))">').concat(punkte(), "</p>");
     klang(["E5", "G5", "C6"]);
@@ -526,7 +729,7 @@ function ende(s) {
   konfetti(6);
 }
 function zeichne() {
-  const s = S, key = [s.step, s.paused, s.phase === "lobby" ? JSON.stringify([s.players.map((p) => [p.id, p.name, p.emoji, p.da, p.host]), s.urls, s.set, s.songs, s.problem, bild]) : ""].join("|");
+  const s = S, key = [s.step, s.paused, s.phase === "lobby" ? JSON.stringify([s.players.map((p) => [p.id, p.name, p.emoji, p.da, p.host]), s.urls, s.set, s.songs, s.problem, bild, s.abend]) : ""].join("|");
   if (key !== shown) {
     shown = key;
     still();
@@ -541,12 +744,16 @@ function zeichne() {
       } else if (s.phase === "dj") $.innerHTML = kopf(s) + '<div class="buehne mitte"><div class="riesig">🎧</div><h1>DJ '.concat(esc(s.players.filter((p) => p.host).map((p) => p.name).join(" und ")), " legt gleich auf</h1><h2>Die Antworten erscheinen, sobald die Musik läuft</h2></div>") + fuss(s);
       else if (s.phase === "play") spielen(s);
       else if (s.phase === "race") rennen(s);
+      else if (s.phase === "rad") radBuehne(s);
       else if (s.phase === "reveal") aufloesung(s);
       else $.innerHTML = '<div class="buehne"><h1>Zwischenstand</h1>'.concat(zweiSp(stand()), "</div>");
     }
   }
+  abendSichern(s);
+  if (s.phase === "rad") radZug(s);
   if (s.phase === "race") rennzug(s);
   wolken(s);
+  document.body.classList.toggle("lob", s.phase === "lobby" || s.phase === "final");
   const d = document.getElementById("da");
   if (d) {
     const h = s.phase === "race" && s.chips ? s.players.filter((p) => p.einsatz !== void 0).map((p) => '<b class="chip '.concat(p.raus ? "weg" : p.offen ? "offen" : "", '">').concat(esc(p.emoji), " ").concat(esc(p.name), " ").concat(p.einsatz, "</b>")).join("") : s.players.filter((p) => p.da || p.ok).map((p) => '<span class="'.concat(p.ok ? "ok" : "", '">').concat(esc(p.emoji), "</span>")).join("");
@@ -566,17 +773,39 @@ function person(id) {
 }
 function einstellungen() {
   const u = S.urls || [], e = lade("adresse");
-  dlg.innerHTML = '<h2 style="font-size:26px">WLAN und Einstellungen</h2><p style="margin-top:8px">Trag das WLAN ein, dann zeigt der Fernseher dafür einen eigenen QR-Code. Die Daten bleiben auf diesem Laptop.</p>\n  <label for="wn">WLAN-Name</label><input id="wn" autocomplete="off" value="'.concat(esc(lade("wlan_n")), '"><label for="wp">WLAN-Passwort</label><input id="wp" type="password" autocomplete="off" value="').concat(esc(lade("wlan_p")), '">\n  <label for="ad">Adresse im QR-Code (nur ändern, wenn Handys nicht verbinden)</label><select id="ad"><option value="">Automatisch').concat(u[0] ? " (" + esc(u[0].slice(7)) + ")" : "", "</option>").concat(u.map((x) => "<option ".concat(x === e ? "selected" : "", ' value="').concat(esc(x), '">').concat(esc(x.slice(7)), "</option>")).join(""), '</select>\n  <label for="wq">Eigene Umfragen für die Wortwolke (eine pro Zeile, höchstens 10)</label><textarea id="wq" rows="3">').concat(esc((S.set.wolke || []).join("\n")), '</textarea>\n  <div class="zeile"><button class="los" id="sp">Speichern</button><button id="zu">Abbrechen</button></div>');
+  dlg.innerHTML = '<h2 style="font-size:26px">Einstellungen</h2><div id="sw"></div>\n  <label for="wn">WLAN-Name (zeigt einen eigenen QR-Code fürs WLAN)</label><input id="wn" autocomplete="off" value="'.concat(esc(lade("wlan_n")), '"><label for="wp">WLAN-Passwort</label><input id="wp" type="password" autocomplete="off" value="').concat(esc(lade("wlan_p")), '">\n  <label for="ad">Adresse im QR-Code (nur ändern, wenn Handys nicht verbinden)</label><select id="ad"><option value="">Automatisch').concat(u[0] ? " (" + esc(u[0].slice(7)) + ")" : "", "</option>").concat(u.map((x) => "<option ".concat(x === e ? "selected" : "", ' value="').concat(esc(x), '">').concat(esc(x.slice(7)), "</option>")).join(""), '</select>\n  <label for="wq">Eigene Umfragen für die Wortwolke (eine pro Zeile, höchstens 10)</label><textarea id="wq" rows="3">').concat(esc((S.set.wolke || []).join("\n")), '</textarea>\n  <div class="zeile"><button class="los" id="sp">Speichern</button><button id="zu">Abbrechen</button><button id="an0">Rangliste zurücksetzen</button></div>');
+  document.getElementById("sw").innerHTML = [["auto", "Läuft von selbst weiter"], ["dj", "Musik: 2000er-Hits, die ein DJ abspielt"], ["hand", "Pferderennen: Karten selbst aufdecken"], ["chips", "Pferderennen: mit Chips setzen und bluffen"]].map(([k, t]) => '<label class="sw"><input type="checkbox" id="s_' + k + '"' + (S.set[k] ? " checked" : "") + ">" + t + "</label>").join("");
+  const an = (k) => document.getElementById("s_" + k);
+  an("chips").onchange = () => {
+    if (an("chips").checked) an("hand").checked = true;
+  };
+  an("hand").onchange = () => {
+    if (!an("hand").checked) an("chips").checked = false;
+  };
   document.getElementById("sp").onclick = () => {
     merke("wlan_n", document.getElementById("wn").value.trim());
     merke("wlan_p", document.getElementById("wp").value);
     merke("adresse", document.getElementById("ad").value);
     bild++;
-    host("set", { set: __spreadProps(__spreadValues({}, S.set), { wolke: document.getElementById("wq").value.split("\n") }) });
+    host("set", { set: __spreadProps(__spreadValues({}, S.set), { wolke: document.getElementById("wq").value.split("\n"), auto: an("auto").checked, dj: an("dj").checked, hand: an("hand").checked, chips: an("chips").checked }) });
+    if (an("dj").checked && !S.players.some((p) => p.host)) meld("Für die DJ-Runde: Namen anklicken und zur Spielleitung machen.");
     dlg.close();
     zeichne();
   };
   document.getElementById("zu").onclick = () => dlg.close();
+  document.getElementById("an0").onclick = (e) => {
+    if (e.target.dataset.ok) {
+      merke("abend", "");
+      abendVersuch = true;
+      abendSichern.alt = "";
+      abendSichern.sperre = true;
+      host("abendneu");
+      dlg.close();
+    } else {
+      e.target.dataset.ok = 1;
+      e.target.textContent = "Wirklich alles löschen?";
+    }
+  };
   dlg.showModal();
 }
 function voll() {
