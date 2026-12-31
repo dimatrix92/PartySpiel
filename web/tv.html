@@ -116,6 +116,10 @@ body.maus #steuer,#steuer:focus-within{opacity:1}
 #pband{display:none;position:fixed;left:50%;top:calc(3.6*var(--u));transform:translateX(-50%);background:var(--gelb);color:var(--nacht);font-weight:800;font-size:calc(2*var(--u));border-radius:99px;padding:.15em 1em;z-index:4}.pausiert #pband{display:block}
 #hinweis{position:fixed;left:50%;bottom:calc(2*var(--u));transform:translateX(-50%);background:#fff;color:var(--nacht);padding:.6em 1.2em;border-radius:99px;font-weight:700;z-index:9;max-width:90vw}
 #hinweis:empty{display:none}
+#mord{position:fixed;top:0;right:0;bottom:0;left:0;z-index:6;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:calc(6*var(--u)) calc(6*var(--u));background:radial-gradient(circle at 50% 30%,#5a1022,#1a0710 75%);color:#fff}
+#mord.an{display:flex}#mord h1{font-size:calc(6.4*var(--u));line-height:1.05}#mord h2{font-size:calc(2.9*var(--u));margin-top:.5em;max-width:34em}#mord p{font-size:calc(2.1*var(--u));margin-top:.7em;max-width:44em}
+#mord .gr{font-size:calc(9*var(--u));line-height:1.1}#mord .sp{display:flex;flex-wrap:wrap;justify-content:center;margin-top:calc(1.6*var(--u))}#mord .sp span{background:#fff;color:#1a0710;font-weight:800;border-radius:calc(1*var(--u));padding:.3em .8em;margin:calc(.5*var(--u));font-size:calc(2.6*var(--u))}#mord .sp .t{background:#ffffff26;color:#fff}#mord .sp .m{background:#e4344f;color:#fff}#mord .sp small{display:block;font-size:.55em;font-weight:600;opacity:.8}
+#mord .uhr{font-size:calc(5*var(--u));font-weight:800;color:var(--gelb);font-variant-numeric:tabular-nums;margin-top:.2em}#mord button{margin-top:calc(2*var(--u))}
 #mitternacht{position:fixed;top:0;right:0;bottom:0;left:0;background:#0b0a24;z-index:8;display:none;place-content:center;text-align:center}
 #mitternacht.an{display:grid}#mitternacht b{font-size:calc(26*var(--u));line-height:1;color:var(--gelb);font-variant-numeric:tabular-nums}
 body>canvas{position:fixed;top:0;left:0;pointer-events:none;z-index:9}
@@ -124,6 +128,7 @@ dialog .sw{display:flex;align-items:center;font-weight:500;margin:10px 0}dialog 
 .rl{display:grid;grid-template-columns:1fr 1fr;grid-gap:6px 26px;margin-top:12px}.rl div{display:flex;align-items:center}.rl span{flex:1;font-weight:600}.rl b{width:36px;text-align:center}.rl button{padding:2px 14px;font-size:22px}
 .wahl{display:inline-flex;align-items:center}.wahl button{border-radius:0;margin:0!important}.wahl button:first-child{border-radius:calc(.8*var(--u)) 0 0 calc(.8*var(--u))}.wahl button:last-child{border-radius:0 calc(.8*var(--u)) calc(.8*var(--u)) 0}.wahl b{background:#0b0928b8;padding:calc(.7*var(--u)) calc(.8*var(--u));font-size:calc(1.4*var(--u));white-space:nowrap}
 .spiele small{opacity:.7;font-size:.85em}
+.ml{display:flex;flex-wrap:wrap}.ml button{margin:0 8px 8px 0}.ml button[aria-pressed=true]{background:var(--gelb)}
 dialog::backdrop{background:#000a}dialog label{display:block;margin:14px 0 4px;font-weight:700}
 dialog textarea{font:inherit;color:inherit}dialog input,dialog select,dialog textarea{width:100%;padding:10px;border:2px solid #aab;border-radius:10px;background:#fff}
 dialog button{background:#e6e6f0;padding:10px 18px;border-radius:10px}dialog button:hover{background:#d5d5e6}dialog .los{background:var(--gelb)}
@@ -131,7 +136,7 @@ dialog .zeile{gap:10px;margin-top:20px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div id="deko" aria-hidden="true"><div id="himmel"></div><canvas id="funken"></canvas><svg id="stadt" viewBox="0 0 1920 290" preserveAspectRatio="xMidYMax slice"></svg><svg id="baum" viewBox="0 0 290 370"></svg></div><div id="app"></div>
 <div id="steuer"><button data-a="next" title="Leertaste">Weiter</button><button data-a="pause" title="P">Pause</button><button data-a="ton" title="M">Ton an/aus</button><button data-a="voll" title="F">Vollbild</button><button data-a="ende">Spiel abbrechen</button></div>
-<div id="pband">⏸ Pause</div><div id="hinweis" role="status"></div><div id="mitternacht"></div>
+<div id="pband">⏸ Pause</div><div id="hinweis" role="status"></div><div id="mord"></div><div id="mitternacht"></div>
 <dialog id="dlg"></dialog>
 <script>
 /* Für ältere Fernseher-Browser gehalten. */
@@ -682,7 +687,7 @@ function pokerZug(s) {
 })();
 function lobbyZeile(s) {
   const k = s.set.einzel, n = k ? s.set.runden[k] : 0;
-  return '<span class="wahl"><button data-m="" aria-pressed="' + !k + '">Gemischt</button><button data-m="1" aria-pressed="' + !!k + '">Einzelspiel</button></span>' + (k ? '<span class="wahl"><button data-r="-1" aria-label="Weniger Runden">−</button><b>' + n + " " + einheit(k, n) + '</b><button data-r="1" aria-label="Mehr Runden">+</button></span>' : "<button data-ra>Runden</button>") + '<button data-ton aria-label="Ton an oder aus">' + (s.set.stumm ? "🔇 Ton aus" : "🔊 Ton an") + "</button>";
+  return '<span class="wahl"><button data-m="" aria-pressed="' + !k + '">Gemischt</button><button data-m="1" aria-pressed="' + !!k + '">Einzelspiel</button></span>' + (k ? '<span class="wahl"><button data-r="-1" aria-label="Weniger Runden">−</button><b>' + n + " " + einheit(k, n) + '</b><button data-r="1" aria-label="Mehr Runden">+</button></span>' : "<button data-ra>Runden</button>") + '<button data-ton aria-label="Ton an oder aus">' + (s.set.stumm ? "🔇 Ton aus" : "🔊 Ton an") + '</button><button data-mord>🔪 ' + (s.mo ? s.mo.leben.length + " leben noch" : "Mörder des Abends") + "</button>";
 }
 function abendTafel(s) {
   const l = s.abend || [];
@@ -743,6 +748,7 @@ function lobby(s) {
   });
   const ra = $.querySelector("[data-ra]");
   if (ra) ra.onclick = rundenDlg;
+  $.querySelector("[data-mord]").onclick = mordDlg;
   $.querySelector("[data-ton]").onclick = () => host("ton", { an: leise() });
   $.querySelector("[data-voll]").onclick = voll;
   $.querySelector("[data-ein]").onclick = einstellungen;
@@ -947,10 +953,140 @@ function ende(s) {
   klang(["C5", "E5", "G5", "C6", "E6"]);
   konfetti(6);
 }
+/* Mörder des Abends */
+let mordNr = 0, mordAlt = "", mordVersuch = false, mordV = -1;
+function mordSagen(t) {
+  if (leise() || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = "de-DE";
+    speechSynthesis.speak(u);
+  } catch (e) {
+  }
+}
+async function mordSichern(s) {
+  if (!s.cloud && s.phase === "lobby" && !s.mo) return;
+  if (s.mo && s.mo.b === "ende") {
+    if (lade("mord")) merke("mord", "");
+    mordVersuch = true;
+    return;
+  }
+  if (s.mo) {
+    mordVersuch = false;
+    if (s.mo.v === mordV) return;
+    mordV = s.mo.v;
+    try {
+      const j = await (await fetch("/api/mordsicherung", { headers: { "X-Key": KEY } })).json();
+      if (j.text && S && S.mo && S.mo.b !== "ende") merke("mord", JSON.stringify({ zeit: Date.now(), text: j.text }));
+    } catch (e) {
+      mordV = -1;
+    }
+  } else if (s.phase === "lobby" && !mordVersuch) {
+    mordVersuch = true;
+    mordV = -1;
+    try {
+      const a = JSON.parse(lade("mord") || "null");
+      if (a && a.text && Date.now() - a.zeit < 18 * 36e5) host("mordladen", { text: a.text });
+    } catch (e) {
+    }
+  }
+}
+const mordChip = (e, k, z) => '<span class="' + (k || "") + '">' + esc(e.emoji) + " " + esc(e.name) + (z ? "<small>" + z + "</small>" : "") + "</span>";
+function mordZeigen(s) {
+  const d = document.getElementById("mord"), o = s.mo, b = o ? o.b : "";
+  d.classList.toggle("an", !!b);
+  if (!b) {
+    if (mordAlt) d.innerHTML = "";
+    mordAlt = "";
+    return;
+  }
+  const k = [o.nr, b].join();
+  if (k !== mordAlt) {
+    mordAlt = k;
+    let h = "", kn = "Weiter", sag = "";
+    const leben = o.leben.map((e) => mordChip(e)).join(""), tote = o.tote.map((e) => mordChip(e, "t", "☠ " + esc(e.wort))).join("");
+    if (b === "start") {
+      klang(["C4", "D#4", "C4"]);
+      const n = o.anzahl === 1 ? "Ein Mörder ist" : o.anzahl + " Mörder sind";
+      sag = n + " unter euch. Schaut heimlich auf euer Handy.";
+      h = '<div class="gr">🔪</div><h1>' + n + " unter euch</h1><h2>Tippt am Handy unten auf „Geheim“ und seht euch heimlich eure Rolle und euer Wort an.</h2><p>Baut euer Wort den ganzen Abend immer wieder ins Gespräch ein. Wer „Du bist tot“ gezeigt bekommt, verrät nichts. Der Fernseher meldet die Toten später.</p>";
+    } else if (b === "tot") {
+      klang(["A3", "E3", "A2"]);
+      const n = o.neu.map((e) => e.name).join(" und ");
+      sag = n + (o.neu.length > 1 ? " sind tot." : " ist tot.");
+      h = '<div class="gr">☠️</div><h1>' + esc(n) + (o.neu.length > 1 ? " sind tot" : " ist tot") + "</h1><h2>Wer war das?</h2>" + '<div class="sp">' + o.neu.map((e) => mordChip(e, "t", "Wort: " + esc(e.wort))).join("") + "</div>";
+    } else if (b === "rat") {
+      klang(["C5", "C5", "G4", "C5"]);
+      sag = "Versammlung! Alle kommen zum Fernseher.";
+      h = "<h1>🔔 Versammlung</h1><h2>" + (o.von === "Die Spielleitung" ? "Kommt alle zum Fernseher." : esc(o.von) + " hat einen Verdacht.") + " Wer verhält sich seltsam?</h2>" + o.spur.map((w) => "<p>" + (o.spur.length > 1 ? "Eins dieser Wörter gehört einem Mörder:" : "Eins dieser Wörter gehört dem Mörder:") + '</p><div class="sp">' + w.map((x) => "<span>" + esc(x) + "</span>").join("") + "</div>").join("") + '<div class="uhr" id="muhr"></div>';
+      kn = "Zur Abstimmung";
+    } else if (b === "wahl") {
+      klang(["G4", "C5"]);
+      sag = "Stimmt jetzt am Handy ab.";
+      h = "<h1>Wer fliegt raus?</h1><h2>Stimmt jetzt am Handy ab. Bei Gleichstand bleibt jeder drin.</h2>" + '<div class="sp">' + leben + '</div><h2 id="mgew"></h2><div class="uhr" id="muhr"></div>';
+      kn = "Abstimmung beenden";
+    } else if (b === "urteil") {
+      const u = o.urteil;
+      klang(u && u.moerder ? ["C5", "E5", "G5"] : ["E4", "C4"]);
+      sag = u ? u.name + (u.moerder ? " war ein Mörder!" : " war harmlos.") : "Niemand fliegt raus.";
+      h = u ? '<div class="gr">' + (u.moerder ? "🎯" : "😇") + "</div><h1>" + esc(u.name) + (u.moerder ? " war ein Mörder!" : " war harmlos") + "</h1><h2>Wort: " + esc(u.wort) + "</h2>" : '<div class="gr">🤷</div><h1>Niemand fliegt raus</h1>';
+      h += '<div class="sp">' + o.stimmen.map((e) => '<span class="t">' + esc(e.name) + "<small>" + e.n + (e.n === 1 ? " Stimme" : " Stimmen") + "</small></span>").join("") + "</div>";
+    } else {
+      const t = o.sieger === "moerder" ? "Die Mörder gewinnen!" : o.sieger === "harmlos" ? "Die Harmlosen gewinnen!" : "Das Mörderspiel ist beendet";
+      klang(["C5", "E5", "G5", "C6"]);
+      if (o.sieger !== "abbruch") konfetti(5);
+      sag = t;
+      h = "<h1>" + t + "</h1><h2>Das waren eure Rollen und Wörter:</h2>" + '<div class="sp">' + o.alle.map((e) => mordChip(e, e.moerder ? "m" : e.tot ? "t" : "", (e.moerder ? "Mörder · " : e.wie === "mord" ? "ermordet · " : e.wie === "wahl" ? "abgewählt · " : "") + esc(e.wort))).join("") + "</div>";
+      kn = "Schließen";
+    }
+    d.innerHTML = h + '<button class="los">' + kn + "</button>";
+    d.querySelector("button").onclick = () => host("mordweiter", { id: S.mo.nr });
+    if (dlg.open) dlg.close();
+    d.querySelector("button").focus();
+    if (o.alle && o.alle.length > 14 || o.leben.length > 16) d.querySelectorAll(".sp").forEach((x) => x.style.zoom = 0.7);
+    mordSagen(sag);
+  }
+  const u = document.getElementById("muhr"), g = document.getElementById("mgew");
+  if (u) {
+    const t = Math.ceil(o.rest / 1e3);
+    u.textContent = Math.floor(t / 60) + ":" + ("0" + t % 60).slice(-2);
+  }
+  if (g) g.textContent = o.gewaehlt + " von " + o.leben.length + " haben abgestimmt";
+}
+function mordDlg() {
+  const s = S;
+  if (s.mo) {
+    dlg.innerHTML = '<h2 style="font-size:26px">🔪 Mörder des Abends läuft</h2><p style="margin-top:10px">' + s.mo.leben.length + " leben noch, " + s.mo.tote.length + ' sind raus. Die Toten werden erst ein paar Minuten später gemeldet.</p><div class="zeile"><button class="los" data-x="mordrat">Versammlung einberufen</button><button data-x="mordende">Mörderspiel beenden</button><button data-x="">Schließen</button></div>';
+    dlg.querySelectorAll("button").forEach((b) => b.onclick = () => {
+      if (b.dataset.x === "mordende" && !confirm("Mörderspiel wirklich beenden? Dann werden alle Rollen gezeigt.")) return;
+      if (b.dataset.x) host(b.dataset.x);
+      dlg.close();
+    });
+    dlg.showModal();
+    return;
+  }
+  const mit = {};
+  s.players.forEach((p) => mit[p.id] = true);
+  dlg.innerHTML = '<h2 style="font-size:26px">🔪 Mörder des Abends</h2><p style="margin-top:10px">Läuft den ganzen Abend neben den anderen Spielen. Jeder bekommt am Handy eine geheime Rolle und ein Wort, das er ständig sagen muss. Mörder zeigen ihren Opfern heimlich „Du bist tot“.</p><label>Wer macht mit? (mindestens vier)</label><div class="ml">' + (s.players.map((p) => '<button data-p="' + p.id + '" aria-pressed="true">' + esc(p.emoji) + " " + esc(p.name) + "</button>").join("") || "<p>Es ist noch niemand dabei.</p>") + '</div><label for="ma">Mörder</label><select id="ma"><option value="0">Automatisch (ab 7 Leuten zwei, ab 12 drei)</option><option>1</option><option>2</option><option>3</option></select><label for="mr">Pause zwischen zwei Morden (Minuten)</label><input id="mr" type="number" min="1" max="120" value="15"><p style="margin-top:8px;font-size:15px">Wer später zur Party kommt, macht automatisch mit und ist harmlos.</p><div class="zeile"><button class="los" id="ms">Rollen verteilen</button><button id="mz">Abbrechen</button></div>';
+  dlg.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => {
+    mit[b.dataset.p] = !mit[b.dataset.p];
+    b.setAttribute("aria-pressed", mit[b.dataset.p]);
+  });
+  document.getElementById("ms").onclick = () => {
+    const ids = Object.keys(mit).filter((k) => mit[k]).map(Number);
+    if (ids.length < 4) return alert("Mindestens vier Leute müssen mitmachen.");
+    ton();
+    host("mordstart", { ids, anzahl: +document.getElementById("ma").value, ruhe: +document.getElementById("mr").value || 15 });
+    dlg.close();
+  };
+  document.getElementById("mz").onclick = () => dlg.close();
+  dlg.showModal();
+}
 const TAFEL = ["bingo", "rad", "race", "poker", "durak"];
 function zeichne() {
   document.body.classList.toggle("pausiert", !!S.paused && TAFEL.includes(S.phase));
-  const s = S, key = [s.step, s.paused, s.phase === "lobby" ? JSON.stringify([s.players.map((p) => [p.id, p.name, p.emoji, p.da, p.host]), s.urls, s.set, s.songs, s.problem, bild, s.abend]) : ""].join("|");
+  const s = S, key = [s.step, s.paused, s.phase === "lobby" ? JSON.stringify([s.players.map((p) => [p.id, p.name, p.emoji, p.da, p.host]), s.urls, s.set, s.songs, s.problem, bild, s.abend, s.mo && s.mo.leben.length]) : ""].join("|");
   if (key !== shown) {
     shown = key;
     still();
@@ -974,6 +1110,8 @@ function zeichne() {
     }
   }
   abendSichern(s);
+  mordZeigen(s);
+  mordSichern(s);
   if (s.phase === "rad") radZug(s);
   if (tonAlt !== leise()) {
     tonAlt = leise();
@@ -1129,7 +1267,7 @@ setInterval(mitternacht, 1e3);
   }
   requestAnimationFrame(laufband);
 })();
-const TUN = { next: () => S && (S.paused ? host("pause", { an: false }) : S.phase === "lobby" ? host("start") : host("next", { id: S.step })), pause: () => S && host("pause", { an: !S.paused }), ton: () => S && host("ton", { an: leise() }), voll, ende: () => {
+const TUN = { next: () => S && (S.mo && S.mo.b ? host("mordweiter", { id: S.mo.nr }) : S.paused ? host("pause", { an: false }) : S.phase === "lobby" ? host("start") : host("next", { id: S.step })), pause: () => S && host("pause", { an: !S.paused }), ton: () => S && host("ton", { an: leise() }), voll, ende: () => {
   dlg.innerHTML = '<h2 style="font-size:26px">Spiel abbrechen?</h2><p>Der Punktestand geht verloren.</p><div class="zeile"><button class="los">Abbrechen</button><button>Weiterspielen</button></div>';
   const [b, c] = dlg.querySelectorAll("button");
   b.onclick = () => {

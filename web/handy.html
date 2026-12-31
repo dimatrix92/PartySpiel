@@ -51,8 +51,11 @@ input[type=range]{padding:0;border:0;background:none;height:44px;accent-color:#f
 details{background:#ffffff14;border-radius:14px;padding:12px 16px;font-size:16px}summary{font-weight:700;cursor:pointer}details ol{margin:8px 0 0;padding-left:1.4em}
 .pband{background:#ffd23f;color:#17153b;font-weight:800;text-align:center;border-radius:99px;padding:6px 14px;margin-bottom:8px}
 .regie{display:grid;gap:8px;background:#ffffff14;border-radius:16px;padding:12px;margin-top:12px}.regie label{font-weight:700}.regie select{font:inherit;padding:12px;border-radius:12px;border:0;background:#fff;color:#17153b;width:100%}.regie button{min-height:46px;padding:8px;font-size:16px}.rz{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;text-align:center}.rz button{font-size:26px;padding:0}
+#gh{position:fixed;inset:0;z-index:5;background:#120a18;overflow:auto;padding:max(24px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));display:grid;align-content:center;gap:12px;max-width:none}#gh[hidden]{display:none}#gh>*{max-width:528px;width:100%;margin:0 auto}
+#halt{min-height:210px;font-size:20px;border-radius:22px;background:#3a2b45;touch-action:none;-webkit-touch-callout:none;display:grid;place-content:center;gap:8px}#halt b{font-size:34px;line-height:1.15;display:block}#halt span{font-weight:500;font-size:17px;display:block}
+#gh.tot{background:#b3132f;text-align:center}#gh.tot h1{font-size:19vw;line-height:.95}
 .err{color:#ffd23f;font-weight:700;min-height:1.4em}
-</style></head><body><svg id="kette" aria-hidden="true"></svg><div id="app"></div>
+</style></head><body><svg id="kette" aria-hidden="true"></svg><div id="app"></div><div id="gh" hidden></div>
 <script>
 "use strict";
 const $=document.getElementById("app");
@@ -60,7 +63,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const mem={};
 const lade=k=>{try{return localStorage.getItem(k)}catch{return mem[k]||null}};
 const merke=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,v)}catch{}};
-let token=lade("party_token")||"",S=null,shown="",offline=0,timer=[],offen=!token;
+let token=lade("party_token")||"",S=null,shown="",offline=0,ghOffen="",wieder="",timer=[],offen=!token;
 const EMO=["🦊","🐼","🦁","🐸","🦄","🐙","🦖","🐝","🦩","🐧","🦉","🐨","🍕","🌶️","🍩","🚀","👑","🎸"];
 let emo=lade("party_emoji")||EMO[Math.floor(Math.random()*EMO.length)];
 const NAMEN={quiz:"Quiz",schaetzen:"Schätzen",musik:"Musik erkennen",wahrfalsch:"Wahr oder falsch",emoji:"Emoji-Rätsel",reaktion:"Reaktion",tippen:"Tipp-Duell",werwuerde:"Wer würde eher?",pferde:"Pferderennen",wolke:"Wortwolke",mass:"Augenmaß",rad:"Glücksrad",poker:"Texas Hold’em",durak:"Durak",bingo:"Bingo"};
@@ -79,7 +82,7 @@ function anmelden(){
   <button class="los">Los geht’s</button><p class="err" id="e" role="alert"></p></form></main>`;
   $.querySelectorAll(".emo button").forEach((b,i)=>b.onclick=()=>{emo=EMO[i];$.querySelectorAll(".emo button").forEach(x=>x.classList.toggle("an",x===b))});
   document.getElementById("f").onsubmit=async ev=>{ev.preventDefault();const n=document.getElementById("n").value.trim();
-    try{const j=await post("/api/join",{token,name:n,emoji:emo});token=j.token;merke("party_token",token);merke("party_name",n);merke("party_emoji",emo);offen=false;shown="";poll()}
+    try{const j=await post("/api/join",{token,name:n,emoji:emo});token=j.token;wieder="";merke("party_token",token);merke("party_name",n);merke("party_emoji",emo);offen=false;shown="";poll()}
     catch(e){document.getElementById("e").textContent=e.message}}
 }
 function sende(v,step=S.step){
@@ -87,13 +90,15 @@ function sende(v,step=S.step){
 const danke=(t="Antwort ist drin")=>`<main class="mitte"><div class="gross">✅</div><h2>${t}</h2><p>Schau auf den Fernseher.</p></main>`;
 
 function zeichne(){
-  const s=S,key=[s.step,s.host,s.paused,JSON.stringify([s.set.auto,s.set.einzel,s.set.runden,s.set.stumm]),s.phase==="play"&&s.game!=="tippen"&&s.game!=="reaktion"?s.mine:"",s.phase==="lobby"?s.name+s.anzahl:"",s.phase==="reveal"?s.score:"",(s.texte||[]).join("\n"),s.rad?[s.rad.am,s.rad.status,s.rad.brett,s.rad.benutzt,s.stand].join():"",s.phase==="race"?[s.zuege.length,s.knopf,s.pot,s.max,s.einsatz,s.raus,s.hoch,s.offen].join():"",s.pk||s.poker?JSON.stringify([s.pk,pkAuf,s.poker&&[s.poker.status,s.poker.hand,s.poker.nr,s.poker.tisch,s.poker.pot,s.poker.text,s.poker.name,s.poker.knopf]]):"",s.phase==="bingo"?JSON.stringify([s.bg,s.bingo.gezogen.length,s.bingo.status,s.bingo.text]):"",s.phase==="durak"?JSON.stringify([s.dk,dkWahl,dkZu,s.durak.status,s.durak.v,s.durak.text,s.durak.wer]):""].join("|");
+  geheimPflege();
+  const s=S,mb=s.mo&&s.mo.b&&s.mo.ich,key=[mb?JSON.stringify([s.mo.nr,s.mo.ich.wahl,s.mo.ich.tot]):"",!!s.mo,s.mo&&s.mo.ich&&s.mo.ich.tot,s.step,s.host,s.paused,JSON.stringify([s.set.auto,s.set.einzel,s.set.runden,s.set.stumm]),s.phase==="play"&&s.game!=="tippen"&&s.game!=="reaktion"?s.mine:"",s.phase==="lobby"?s.name+s.anzahl:"",s.phase==="reveal"?s.score:"",(s.texte||[]).join("\n"),s.rad?[s.rad.am,s.rad.status,s.rad.brett,s.rad.benutzt,s.stand].join():"",s.phase==="race"?[s.zuege.length,s.knopf,s.pot,s.max,s.einsatz,s.raus,s.hoch,s.offen].join():"",s.pk||s.poker?JSON.stringify([s.pk,pkAuf,s.poker&&[s.poker.status,s.poker.hand,s.poker.nr,s.poker.tisch,s.poker.pot,s.poker.text,s.poker.name,s.poker.knopf]]):"",s.phase==="bingo"?JSON.stringify([s.bg,s.bingo.gezogen.length,s.bingo.status,s.bingo.text]):"",s.phase==="durak"?JSON.stringify([s.dk,dkWahl,dkZu,s.durak.status,s.durak.v,s.durak.text,s.durak.wer]):""].join("|");
   if(key===shown)return;shown=key;
   timer.forEach(clearTimeout);timer=[];document.body.style.background="";
   const kopf=`<header><span>${esc(s.emoji)} ${esc(s.name)}</span><span>${s.score.toLocaleString("de-DE")} Punkte</span></header>`;
   let m="",nach=null;
   const tafel=s.paused&&["bingo","rad","race","poker","durak"].includes(s.phase);
-  if(s.paused&&!tafel)m=`<main class="mitte"><div class="gross">⏸️</div><h2>Pause</h2></main>`;
+  if(mb)[m,nach]=mordBuehne(s);
+  else if(s.paused&&!tafel)m=`<main class="mitte"><div class="gross">⏸️</div><h2>Pause</h2></main>`;
   else if(s.phase==="lobby"){
     m=`<main class="mitte"><div class="gross">${esc(s.emoji)}</div><h1>Du bist dabei!</h1><p>${s.anzahl===1?"Du bist die erste Person hier.":s.anzahl+" Leute sind dabei."}</p><button id="um">Name ändern</button>${s.pin&&!s.host?`<button id="pin">Ich leite das Spiel</button>`:""}</main>`;
     nach=()=>{document.getElementById("um").onclick=()=>{offen=true;anmelden()};const b=document.getElementById("pin");if(b)b.onclick=()=>{const p=prompt("PIN der Spielleitung");if(p)post("/api/pin",{pin:p,token}).then(poll).catch(e=>alert(e.message))}};
@@ -113,7 +118,8 @@ function zeichne(){
   else if(s.phase==="board")m=`<main class="mitte"><p>Zwischenstand</p><h1>Platz ${s.platz}</h1><p>von ${s.anzahl}</p></main>`;
   else m=`<main class="mitte"><div class="gross">${["🏆","🥈","🥉"][s.platz-1]||"🎉"}</div><h1>Platz ${s.platz} von ${s.anzahl}</h1><p>${s.score.toLocaleString("de-DE")} Punkte</p></main>`;
   let l="";
-  if(s.host){
+  if(s.host&&s.mo&&s.mo.b)l=`<div class="leit"><button class="los" id="mw">${{rat:"Zur Abstimmung",wahl:"Abstimmung beenden",ende:"Schließen"}[s.mo.b]||"Weiter"}</button></div>`;
+  else if(s.host){
     const live=s.phase==="play"&&(s.game==="reaktion"||s.game==="tippen");
     if(s.phase==="lobby")l=`<div class="leit"><button class="los" data-a="start">Spiel starten</button></div>`;
     else if(s.phase==="rad")l=`<div class="leit"><button data-a="pause">${s.paused?"Fortsetzen":"Pause"}</button><button data-a="next">Nächste Person</button><button data-a="radende">Auflösen</button></div>`;
@@ -124,20 +130,58 @@ function zeichne(){
   }
   if(s.host&&s.phase==="race"&&s.knopf)l+=`<button id="ofn" style="margin-top:10px;font-size:16px;min-height:44px;padding:8px">${s.offen?"Wetten auf dem Fernseher verdecken":"Wetten auf dem Fernseher zeigen"}</button>`;
   if(s.host&&s.phase!=="lobby")l+=`<button id="tn" style="margin-top:10px;font-size:15px;min-height:40px;padding:6px">${s.set.stumm?"🔇 Fernseher: Ton ist aus":"🔊 Fernseher: Ton ist an"}</button>`;
-  if(s.host&&s.phase==="lobby")l=regie(s)+l;
-  $.innerHTML=kopf+(tafel?`<p class="pband">⏸ Pause${s.phase==="bingo"?": Such in Ruhe weiter":""}</p>`:"")+m+l;
+  const bu=s.mo&&s.mo.b;
+  if(s.host&&s.phase==="lobby"&&!bu)l=regie(s)+l;
+  if(s.mo&&s.mo.ich&&!mb)l+=`<button id="ghk" style="margin-top:10px;background:#5a1022">🤫 Geheim</button>`;
+  $.innerHTML=kopf+(tafel&&!bu?`<p class="pband">⏸ Pause${s.phase==="bingo"?": Such in Ruhe weiter":""}</p>`:"")+m+l;
   const ofn=document.getElementById("ofn");if(ofn)ofn.onclick=()=>leite("offen",{an:!s.offen});
   $.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>b.dataset.a==="bingoende"&&!confirm("Bingo jetzt beenden?")?0:b.dataset.a==="durakende"&&!confirm("Durak jetzt beenden? Die laufende Partie zählt dann nicht.")?0:b.dataset.a==="durakzeit"?(confirm("Wer gerade dran ist, verliert den Zug. Weiter?")?leite("durakzeit",{id:s.durak.v}):0):b.dataset.a==="pokerende"&&!confirm("Poker jetzt beenden? Die Chips werden zu Punkten.")?0:b.dataset.a==="pause"?leite("pause",{an:!s.paused}):leite(b.dataset.a,b.dataset.a==="next"?{id:s.step}:{}));
   const tn=document.getElementById("tn");if(tn)tn.onclick=()=>leite("ton",{an:s.set.stumm});
-  if(s.host&&s.phase==="lobby")regieAn(s);
+  if(s.host&&s.phase==="lobby"&&!bu)regieAn(s);
+  const gk=document.getElementById("ghk");if(gk)gk.onclick=()=>geheim("menue");
+  const mw=document.getElementById("mw");if(mw)mw.onclick=()=>leite("mordweiter",{id:s.mo.nr});
   if(nach)nach();
   if(tafel&&s.phase!=="bingo")$.querySelectorAll("main button:not(#pkk):not(#dkzu):not([data-k]),main input").forEach(b=>{b.disabled=true});
+}
+/* Mörder des Abends */
+const mord=(art,id=0)=>post("/api/mord",{token,art,id});
+function mordBuehne(s){const o=s.mo,i=o.ich;
+  const seh=(g,h,p)=>`<main class="mitte"><div class="gross">${g}</div><h1>${h}</h1><p>${p}</p></main>`;
+  if(o.b==="start")return[`<main class="mitte"><div class="gross">🔪</div><h1>Mörder des Abends</h1><p>Sieh dir heimlich deine Rolle und dein Wort an. Niemand darf mitlesen.</p><button class="los" id="ghs">Geheim ansehen</button></main>`,()=>document.getElementById("ghs").onclick=()=>geheim("menue",1)];
+  if(o.b==="tot")return[seh("☠️","Schau zum Fernseher","Es gibt Neuigkeiten."),null];
+  if(o.b==="rat")return[seh("🔔","Versammlung","Komm zum Fernseher und diskutiert, wer der Mörder ist. Gleich wird abgestimmt."),null];
+  if(o.b==="wahl"){
+    if(i.tot)return[seh("👻","Du bist raus","Die Toten stimmen nicht mit ab und verraten nichts."),null];
+    return[`<main><h2>Wer fliegt raus?</h2><div class="leute">${o.leben.filter(e=>e.id!==s.mo.selbst).map(e=>`<button data-w="${e.id}" ${i.wahl===e.id?'style="outline:4px solid #ffd23f"':""}>${esc(e.emoji)} ${esc(e.name)}</button>`).join("")}</div><button data-w="0" ${i.wahl===0?'style="outline:4px solid #ffd23f"':""}>Niemand</button><p>${i.wahl===undefined?"Tippe einen Namen an.":"Deine Stimme ist drin. Du kannst sie noch ändern."}</p></main>`,()=>$.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>mord("wahl",+b.dataset.w).then(poll).catch(e=>alert(e.message)))]}
+  if(o.b==="urteil")return[seh("⚖️",o.urteil?esc(o.urteil.name)+" fliegt raus":"Niemand fliegt raus",o.urteil?(o.urteil.moerder?"Das war ein Mörder!":"Leider harmlos."):"Es geht weiter."),null];
+  const g=o.sieger==="abbruch"?null:i.moerder===(o.sieger==="moerder");
+  return[seh(g===null?"🔪":g?"🏆":"🥀",g===null?"Mörderspiel beendet":g?"Ihr habt gewonnen!":"Leider verloren","Die Rollen stehen am Fernseher."),null]}
+const GH=document.getElementById("gh");let ghFrueh=false;
+function geheimZu(){GH.hidden=true;GH.className="";GH.innerHTML="";ghOffen="";ghFrueh=false}
+function geheimPflege(){if(!ghOffen)return;const o=S.mo;if(!o||!o.ich||(o.b&&!(o.b==="start"&&ghFrueh))||(o.ich.tot&&ghOffen!=="raus"))geheimZu()}
+function geheim(art,frueh){const o=S.mo,i=o&&o.ich;if(!i)return;
+  ghOffen=i.tot?"raus":art;ghFrueh=!!frueh;GH.hidden=false;GH.className="";
+  const zu=`<button id="gz">Schließen</button>`;
+  if(i.tot)GH.innerHTML=`<h1>Du bist raus</h1><p>${i.bekannt?"Das Mörderspiel läuft ohne dich weiter.":"Verrate nichts und tu so, als wäre nichts gewesen. Der Fernseher meldet es in ein paar Minuten."} Bei allen anderen Spielen machst du normal mit.</p>${zu}`;
+  else if(art==="ziel")GH.innerHTML=`<h2>Wen hast du erwischt?</h2><p>Erst antippen, wenn ihr allein seid. Dein Handy zeigt dann groß „Du bist tot“.</p><div class="leute">${o.leben.filter(e=>e.id!==o.selbst).map(e=>`<button data-z="${e.id}">${esc(e.emoji)} ${esc(e.name)}</button>`).join("")}</div><p class="err" id="ge" role="alert"></p><button id="gm">Zurück</button>`;
+  else GH.innerHTML=`<h2>🤫 Geheim</h2><button id="halt"><b>Gedrückt halten</b><span>Zeigt Rolle und Wort, solange du drückst</span></button><button id="gt">Ich wurde erwischt</button><button id="gk2">Zuschlagen</button><button id="gr">Versammlung einberufen</button><p class="err" id="ge" role="alert"></p><details><summary>So geht es</summary><ol><li>Sag dein Wort den ganzen Abend immer wieder, möglichst unauffällig.</li><li>Achte darauf, welche Wörter die anderen ständig sagen. Bei Versammlungen zeigt der Fernseher drei Wörter, eins gehört einem Mörder.</li><li>Mörder: Erwisch jemanden allein, tippe auf „Zuschlagen“ und zeig ihm dein Handy.</li><li>Erwischt? Tippe hier auf „Ich wurde erwischt“ und verrate niemandem etwas.</li><li>Verdacht? Jeder darf einmal eine Versammlung einberufen.</li></ol></details>${zu}`;
+  const F=(id,f)=>{const b=document.getElementById(id);if(b)b.onclick=f},err=e=>{const x=document.getElementById("ge");if(x)x.textContent=e.message;else alert(e.message)};
+  F("gz",geheimZu);F("gm",()=>geheim("menue"));F("gk2",()=>geheim("ziel"));
+  F("gt",()=>{if(confirm("Hat dir jemand „Du bist tot“ gezeigt?"))mord("tot").then(async()=>{await poll();S.mo.ich.tot=true;geheim("menue")}).catch(err)});
+  F("gr",()=>{if(confirm("Alle zur Versammlung rufen? Das geht für dich nur einmal."))mord("rat").then(()=>{geheimZu();alert("Der Fernseher ruft gleich alle zusammen.")}).catch(err)});
+  GH.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{const e=o.leben.find(x=>x.id===+b.dataset.z);mord("zuschlagen",e.id).then(()=>{
+    ghOffen="kill";GH.className="tot";GH.innerHTML=`<h1>DU BIST TOT</h1><h2>${esc(e.name)}, lass dir nichts anmerken!</h2><p>Öffne gleich heimlich auf deinem Handy „Geheim“ und tippe auf „Ich wurde erwischt“. Verrate niemandem etwas.</p><button id="gx">Fertig</button><button id="gy">Doch nicht</button>`;
+    F("gx",geheimZu);F("gy",()=>{mord("zurueck").catch(()=>{});geheimZu()})}).catch(err)});
+  const h=document.getElementById("halt");if(h){const an=e=>{e.preventDefault();const j=S.mo&&S.mo.ich||i;h.innerHTML=`<span>Du bist</span><b>${j.moerder?"Mörder":"Harmlos"}</b><span>Dein Wort</span><b>${esc(j.wort)}</b>${j.moerder?`<span>${j.partner.length?"Mit dir: "+esc(j.partner.join(", "))+". ":""}${j.warte?"Zuschlagen geht in "+j.warte+" Min.":"Du kannst zuschlagen."}</span>`:"<span>Finde den Mörder und bleib am Leben.</span>"}`};
+    const aus=()=>{h.innerHTML="<b>Gedrückt halten</b><span>Zeigt Rolle und Wort, solange du drückst</span>"};
+    h.onpointerdown=an;h.onpointerup=h.onpointerleave=h.onpointercancel=aus;h.oncontextmenu=e=>e.preventDefault();h.onkeydown=e=>{if(e.key===" "&&!e.repeat)an(e)};h.onkeyup=aus}
 }
 /* Spielauswahl der Spielleitung */
 const EINH={poker:["Hand","Hände"],durak:["Partie","Partien"],pferde:["Rennen","Rennen"],quiz:["Frage","Fragen"],schaetzen:["Frage","Fragen"],musik:["Song","Songs"],rad:["Rätsel","Rätsel"],wolke:["Umfrage","Umfragen"]};
 function regie(s){const k=s.set.einzel,n=k?s.set.runden[k]:0;
-  return`<div class="regie"><label for="sp">Was wird gespielt?</label><select id="sp"><option value="">Gemischte Runde</option>${Object.keys(NAMEN).map(x=>`<option value="${x}" ${x===k?"selected":""}>Nur ${NAMEN[x]}</option>`).join("")}</select>${k?`<div class="rz"><button id="rm" aria-label="Weniger">−</button><b>${n} ${(EINH[k]||["Runde","Runden"])[n===1?0:1]}</b><button id="rp" aria-label="Mehr">+</button></div>`:""}<button id="tn">${s.set.stumm?"🔇 Fernseher: Ton ist aus":"🔊 Fernseher: Ton ist an"}</button></div>`}
+  return`<div class="regie"><label for="sp">Was wird gespielt?</label><select id="sp"><option value="">Gemischte Runde</option>${Object.keys(NAMEN).map(x=>`<option value="${x}" ${x===k?"selected":""}>Nur ${NAMEN[x]}</option>`).join("")}</select>${k?`<div class="rz"><button id="rm" aria-label="Weniger">−</button><b>${n} ${(EINH[k]||["Runde","Runden"])[n===1?0:1]}</b><button id="rp" aria-label="Mehr">+</button></div>`:""}<button id="tn">${s.set.stumm?"🔇 Fernseher: Ton ist aus":"🔊 Fernseher: Ton ist an"}</button><button id="md">${s.mo?"🔪 Versammlung einberufen":"🔪 Mörder des Abends starten"}</button></div>`}
 function regieAn(s){const setz=x=>leite("set",{set:{...S.set,...x}}),k=s.set.einzel,rd=d=>setz({runden:{...S.set.runden,[k]:Math.max(1,S.set.runden[k]+d)}});
+  document.getElementById("md").onclick=()=>s.mo?leite("mordrat"):confirm("Mörder des Abends mit allen "+s.anzahl+" Leuten starten? Es läuft den ganzen Abend nebenher.")&&leite("mordstart");
   document.getElementById("sp").onchange=e=>setz({einzel:e.target.value});if(k){document.getElementById("rm").onclick=()=>rd(-1);document.getElementById("rp").onclick=()=>rd(1)}}
 function spiel(s){
   const hat=s.mine!==undefined;
@@ -336,8 +380,8 @@ async function poll(){
   if(lauf||offen)return;lauf=true;
   try{const c=new AbortController(),to=setTimeout(()=>c.abort(),4000);
     const r=await fetch("/api/me",{headers:{"X-Token":token},signal:c.signal});clearTimeout(to);
-    if(r.status===401){token="";merke("party_token","");offen=true;anmelden()}
-    else{S=await r.json();offline=0;if(!offen)zeichne();const dz=document.getElementById("dkz");if(dz&&S.durak)dz.textContent=Math.ceil(S.durak.bis/1000)+" s";const z=document.getElementById("pkz");if(z&&S.poker&&S.poker.bis>=0)z.textContent=Math.ceil(S.poker.bis/1000)+" s"}
+    if(r.status===401){wieder=token;token="";merke("party_token","");offen=true;geheimZu();anmelden()}
+    else{S=await r.json();offline=0;if(!offen)zeichne();else geheimPflege();const dz=document.getElementById("dkz");if(dz&&S.durak)dz.textContent=Math.ceil(S.durak.bis/1000)+" s";const z=document.getElementById("pkz");if(z&&S.poker&&S.poker.bis>=0)z.textContent=Math.ceil(S.poker.bis/1000)+" s"}
   }catch{if(++offline===4&&!offen){shown="";$.innerHTML=`<main class="mitte"><div class="gross">📡</div><h2>Keine Verbindung</h2><p>Bist du im richtigen WLAN? Ich versuche es weiter.</p></main>`}}
   lauf=false;
 }
@@ -345,4 +389,5 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 (function(){const k=document.getElementById("kette"),z=()=>{const w=innerWidth,n=Math.max(3,Math.round(w/110)),b=w/n,F=["#ffd23f","#ff5d73","#4cc3ff","#5fe08f"];let p="M0 4",l="";for(let i=0;i<n;i++){p+=`Q${(i+.5)*b} 34 ${(i+1)*b} 4`;for(let j=1;j<4;j++){const t=j/4,x=(i+t)*b,y=4+60*t*(1-t);l+=`<circle cx="${x.toFixed(1)}" cy="${(y+5).toFixed(1)}" r="4" fill="${F[(i*3+j)%4]}"/>`}}k.innerHTML=`<path d="${p}" fill="none" stroke="#0006" stroke-width="2"/>${l}`};z();addEventListener("resize",z)})();
 if(offen)anmelden();
 setInterval(poll,600);poll();
+setInterval(async()=>{if(!wieder||token||document.hidden)return;try{const r=await fetch("/api/me",{headers:{"X-Token":wieder}});if(r.ok&&!token){token=wieder;wieder="";merke("party_token",token);offen=false;shown="";poll()}}catch{}},2500);
 </script></body></html>

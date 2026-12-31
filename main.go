@@ -202,6 +202,7 @@ type Game struct {
 	poker    *Poker
 	durak    *Durak
 	bingo    *Bingo
+	mord     *Mord
 	abend    map[string]*Abend // Rangliste des Abends, Schlüssel ist der Name
 	vorher   map[int]int       // Punktestand vor dem laufenden Spiel
 	step     int
@@ -1050,7 +1051,8 @@ func (g *Game) pause(an bool) {
 func (g *Game) tick() {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	if g.paused {
+	g.mordTick()
+	if g.paused || g.mord != nil && g.mord.B != "" {
 		return
 	}
 	if g.phase == "rad" {
@@ -1243,7 +1245,7 @@ func lies(w http.ResponseWriter, r *http.Request, v any) bool {
 		fehler(w, 400, "Ungültige Anfrage")
 		return false
 	}
-	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 16384)).Decode(v) != nil {
+	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 65536)).Decode(v) != nil {
 		fehler(w, 400, "Ungültige Anfrage")
 		return false
 	}
@@ -1322,6 +1324,7 @@ func (g *Game) routen() http.Handler {
 			g.abend[neu].Name, g.abend[neu].Emoji = name, em
 		}
 		p.Name, p.Emoji, p.Seen = name, em, time.Now()
+		g.mordNeu(p)
 		antwort(w, M{"token": in.Token})
 	})
 
@@ -1368,6 +1371,16 @@ func (g *Game) routen() http.Handler {
 	mux.HandleFunc("/api/poker", g.pokerRoute)
 	mux.HandleFunc("/api/durak", g.durakRoute)
 	mux.HandleFunc("/api/bingo", g.bingoRoute)
+	mux.HandleFunc("/api/mord", g.mordRoute)
+	mux.HandleFunc("/api/mordsicherung", func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("X-Key") != g.key {
+			fehler(w, 401, "Falscher TV-Schlüssel")
+			return
+		}
+		g.mu.Lock()
+		defer g.mu.Unlock()
+		antwort(w, M{"text": g.mordSichern()})
+	})
 	mux.HandleFunc("/api/pin", func(w http.ResponseWriter, r *http.Request) {
 		var in struct{ Pin, Token string }
 		if !lies(w, r, &in) {
@@ -1409,6 +1422,9 @@ func (g *Game) routen() http.Handler {
 		m := g.gemeinsam()
 		m["name"], m["emoji"], m["score"], m["delta"], m["host"] = p.Name, p.Emoji, p.Score, p.Delta, p.Host
 		m["pin"] = g.pin != ""
+		if g.mord != nil {
+			m["mo"] = g.mordMein(p.ID)
+		}
 		if g.rad != nil && (g.phase == "rad" || g.phase == "reveal") {
 			m["dran"], m["stand"] = g.rad.reihe[max(0, g.rad.am)] == p.ID, g.rad.stand[p.ID]
 		}
@@ -1545,6 +1561,11 @@ func (g *Game) routen() http.Handler {
 			ps = append(ps, x)
 		}
 		m["players"], m["problem"] = ps, g.problem
+		if g.mord != nil {
+			x := g.mordInfo()
+			x["v"] = g.mord.V
+			m["mo"] = x
+		}
 		if g.phase == "lobby" {
 			m["urls"], m["songs"], m["cloud"] = adressen(g.port), len(g.eigeneMusik()), g.extern != ""
 			m["abend"] = g.rangliste()
@@ -1591,6 +1612,8 @@ func (g *Game) routen() http.Handler {
 			An                 bool
 			Set                *Settings
 			Abend              []Abend
+			IDs                []int
+			Anzahl, Ruhe       int
 		}
 		if !lies(w, r, &in) {
 			return
@@ -1603,7 +1626,40 @@ func (g *Game) routen() http.Handler {
 			fehler(w, 403, "Nur für die Spielleitung")
 			return
 		}
+		if g.mord != nil && g.mord.B != "" {
+			switch in.Action {
+			case "start", "next", "pause", "ende", "radende", "bingoende", "durakzeit", "durakende", "pokerende":
+				antwort(w, M{"ok": true}) // während der Bühne ruht das andere Spiel
+				return
+			}
+		}
 		switch in.Action {
+		case "mordstart":
+			if g.phase != "lobby" {
+				fehler(w, 400, "Das Mörderspiel startet von der Startseite aus.")
+				return
+			}
+			if e := g.mordStart(in.IDs, in.Anzahl, in.Ruhe); e != "" {
+				fehler(w, 400, e)
+				return
+			}
+		case "mordweiter":
+			if g.mord != nil && g.mord.B != "" && in.ID == g.mord.Nr {
+				g.mordWeiter()
+			}
+		case "mordrat":
+			if g.mord != nil && g.mord.B == "" && g.mord.Wunsch == "" {
+				g.mord.Wunsch = "Die Spielleitung"
+				g.mord.V++
+			}
+		case "mordende":
+			if g.mord != nil && g.mord.B != "ende" {
+				g.mordEnde("abbruch")
+			}
+		case "mordladen":
+			if tv {
+				g.mordLaden(in.Text)
+			}
 		case "set":
 			if in.Set != nil {
 				var gs []string
@@ -1706,6 +1762,7 @@ func (g *Game) routen() http.Handler {
 						g.raus[o.ID] = true
 					}
 					delete(g.players, t)
+					g.mordWeg(o.ID)
 				}
 			}
 		case "wort": // Begriff aus der Wortwolke entfernen
