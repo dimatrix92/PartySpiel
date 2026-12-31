@@ -49,6 +49,8 @@ input[type=range]{padding:0;border:0;background:none;height:44px;accent-color:#f
 .f0{background:#e4344f}.f1{background:#1f6fe0}.f2{background:#7b3fd0}.f3{background:#13854a}.f4{background:#b86a00}
 .bgk{background:#fff;border-radius:16px;padding:8px;max-width:380px;width:100%;align-self:center}.bgh,.bgf{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.bgh b{text-align:center;border-radius:8px;font-size:24px;padding:2px 0}.bgf{margin-top:5px}.bgf button{padding:0;min-height:0;height:58px;border-radius:9px;background:#e9e9f3;color:#17153b;font-size:23px;opacity:1}.bgf .da{background:#ffd23f;box-shadow:inset 0 0 0 3px #b86a00}.bgf .sieg{background:#13854a;color:#fff}.bgf .nein{background:#f3a6b2}
 details{background:#ffffff14;border-radius:14px;padding:12px 16px;font-size:16px}summary{font-weight:700;cursor:pointer}details ol{margin:8px 0 0;padding-left:1.4em}
+.pband{background:#ffd23f;color:#17153b;font-weight:800;text-align:center;border-radius:99px;padding:6px 14px;margin-bottom:8px}
+.regie{display:grid;gap:8px;background:#ffffff14;border-radius:16px;padding:12px;margin-top:12px}.regie label{font-weight:700}.regie select{font:inherit;padding:12px;border-radius:12px;border:0;background:#fff;color:#17153b;width:100%}.regie button{min-height:46px;padding:8px;font-size:16px}.rz{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;text-align:center}.rz button{font-size:26px;padding:0}
 .err{color:#ffd23f;font-weight:700;min-height:1.4em}
 </style></head><body><svg id="kette" aria-hidden="true"></svg><div id="app"></div>
 <script>
@@ -85,12 +87,13 @@ function sende(v,step=S.step){
 const danke=(t="Antwort ist drin")=>`<main class="mitte"><div class="gross">✅</div><h2>${t}</h2><p>Schau auf den Fernseher.</p></main>`;
 
 function zeichne(){
-  const s=S,key=[s.step,s.host,s.paused,s.set.auto,s.phase==="play"&&s.game!=="tippen"&&s.game!=="reaktion"?s.mine:"",s.phase==="lobby"?s.name+s.anzahl:"",s.phase==="reveal"?s.score:"",(s.texte||[]).join("\n"),s.rad?[s.rad.am,s.rad.status,s.rad.brett,s.rad.benutzt,s.stand].join():"",s.phase==="race"?[s.zuege.length,s.knopf,s.pot,s.max,s.einsatz,s.raus,s.hoch,s.offen].join():"",s.pk||s.poker?JSON.stringify([s.pk,pkAuf,s.poker&&[s.poker.status,s.poker.hand,s.poker.nr,s.poker.tisch,s.poker.pot,s.poker.text,s.poker.name,s.poker.knopf]]):"",s.phase==="bingo"?JSON.stringify([s.bg,s.bingo.gezogen.length,s.bingo.status,s.bingo.text]):"",s.phase==="durak"?JSON.stringify([s.dk,dkWahl,dkZu,s.durak.status,s.durak.v,s.durak.text,s.durak.wer]):""].join("|");
+  const s=S,key=[s.step,s.host,s.paused,JSON.stringify([s.set.auto,s.set.einzel,s.set.runden,s.set.stumm]),s.phase==="play"&&s.game!=="tippen"&&s.game!=="reaktion"?s.mine:"",s.phase==="lobby"?s.name+s.anzahl:"",s.phase==="reveal"?s.score:"",(s.texte||[]).join("\n"),s.rad?[s.rad.am,s.rad.status,s.rad.brett,s.rad.benutzt,s.stand].join():"",s.phase==="race"?[s.zuege.length,s.knopf,s.pot,s.max,s.einsatz,s.raus,s.hoch,s.offen].join():"",s.pk||s.poker?JSON.stringify([s.pk,pkAuf,s.poker&&[s.poker.status,s.poker.hand,s.poker.nr,s.poker.tisch,s.poker.pot,s.poker.text,s.poker.name,s.poker.knopf]]):"",s.phase==="bingo"?JSON.stringify([s.bg,s.bingo.gezogen.length,s.bingo.status,s.bingo.text]):"",s.phase==="durak"?JSON.stringify([s.dk,dkWahl,dkZu,s.durak.status,s.durak.v,s.durak.text,s.durak.wer]):""].join("|");
   if(key===shown)return;shown=key;
   timer.forEach(clearTimeout);timer=[];document.body.style.background="";
   const kopf=`<header><span>${esc(s.emoji)} ${esc(s.name)}</span><span>${s.score.toLocaleString("de-DE")} Punkte</span></header>`;
   let m="",nach=null;
-  if(s.paused)m=`<main class="mitte"><div class="gross">⏸️</div><h2>Pause</h2></main>`;
+  const tafel=s.paused&&["bingo","rad","race","poker","durak"].includes(s.phase);
+  if(s.paused&&!tafel)m=`<main class="mitte"><div class="gross">⏸️</div><h2>Pause</h2></main>`;
   else if(s.phase==="lobby"){
     m=`<main class="mitte"><div class="gross">${esc(s.emoji)}</div><h1>Du bist dabei!</h1><p>${s.anzahl===1?"Du bist die erste Person hier.":s.anzahl+" Leute sind dabei."}</p><button id="um">Name ändern</button>${s.pin&&!s.host?`<button id="pin">Ich leite das Spiel</button>`:""}</main>`;
     nach=()=>{document.getElementById("um").onclick=()=>{offen=true;anmelden()};const b=document.getElementById("pin");if(b)b.onclick=()=>{const p=prompt("PIN der Spielleitung");if(p)post("/api/pin",{pin:p,token}).then(poll).catch(e=>alert(e.message))}};
@@ -120,11 +123,22 @@ function zeichne(){
     else if(!live)l=`<div class="leit">${s.phase==="final"?"":`<button data-a="pause">${s.paused?"Fortsetzen":"Pause"}</button>`}<button class="los" data-a="next">${s.phase==="final"?"Zum Start":s.phase==="race"&&s.knopf?s.knopf:s.phase==="dj"?"Musik läuft":s.phase==="play"?"Auflösen":"Weiter"}</button></div>`;
   }
   if(s.host&&s.phase==="race"&&s.knopf)l+=`<button id="ofn" style="margin-top:10px;font-size:16px;min-height:44px;padding:8px">${s.offen?"Wetten auf dem Fernseher verdecken":"Wetten auf dem Fernseher zeigen"}</button>`;
-  $.innerHTML=kopf+m+l;
+  if(s.host&&s.phase!=="lobby")l+=`<button id="tn" style="margin-top:10px;font-size:15px;min-height:40px;padding:6px">${s.set.stumm?"🔇 Fernseher: Ton ist aus":"🔊 Fernseher: Ton ist an"}</button>`;
+  if(s.host&&s.phase==="lobby")l=regie(s)+l;
+  $.innerHTML=kopf+(tafel?`<p class="pband">⏸ Pause${s.phase==="bingo"?": Such in Ruhe weiter":""}</p>`:"")+m+l;
   const ofn=document.getElementById("ofn");if(ofn)ofn.onclick=()=>leite("offen",{an:!s.offen});
   $.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>b.dataset.a==="bingoende"&&!confirm("Bingo jetzt beenden?")?0:b.dataset.a==="durakende"&&!confirm("Durak jetzt beenden? Die laufende Partie zählt dann nicht.")?0:b.dataset.a==="durakzeit"?(confirm("Wer gerade dran ist, verliert den Zug. Weiter?")?leite("durakzeit",{id:s.durak.v}):0):b.dataset.a==="pokerende"&&!confirm("Poker jetzt beenden? Die Chips werden zu Punkten.")?0:b.dataset.a==="pause"?leite("pause",{an:!s.paused}):leite(b.dataset.a,b.dataset.a==="next"?{id:s.step}:{}));
+  const tn=document.getElementById("tn");if(tn)tn.onclick=()=>leite("ton",{an:s.set.stumm});
+  if(s.host&&s.phase==="lobby")regieAn(s);
   if(nach)nach();
+  if(tafel&&s.phase!=="bingo")$.querySelectorAll("main button:not(#pkk):not(#dkzu):not([data-k]),main input").forEach(b=>{b.disabled=true});
 }
+/* Spielauswahl der Spielleitung */
+const EINH={poker:["Hand","Hände"],durak:["Partie","Partien"],pferde:["Rennen","Rennen"],quiz:["Frage","Fragen"],schaetzen:["Frage","Fragen"],musik:["Song","Songs"],rad:["Rätsel","Rätsel"],wolke:["Umfrage","Umfragen"]};
+function regie(s){const k=s.set.einzel,n=k?s.set.runden[k]:0;
+  return`<div class="regie"><label for="sp">Was wird gespielt?</label><select id="sp"><option value="">Gemischte Runde</option>${Object.keys(NAMEN).map(x=>`<option value="${x}" ${x===k?"selected":""}>Nur ${NAMEN[x]}</option>`).join("")}</select>${k?`<div class="rz"><button id="rm" aria-label="Weniger">−</button><b>${n} ${(EINH[k]||["Runde","Runden"])[n===1?0:1]}</b><button id="rp" aria-label="Mehr">+</button></div>`:""}<button id="tn">${s.set.stumm?"🔇 Fernseher: Ton ist aus":"🔊 Fernseher: Ton ist an"}</button></div>`}
+function regieAn(s){const setz=x=>leite("set",{set:{...S.set,...x}}),k=s.set.einzel,rd=d=>setz({runden:{...S.set.runden,[k]:Math.max(1,S.set.runden[k]+d)}});
+  document.getElementById("sp").onchange=e=>setz({einzel:e.target.value});if(k){document.getElementById("rm").onclick=()=>rd(-1);document.getElementById("rp").onclick=()=>rd(1)}}
 function spiel(s){
   const hat=s.mine!==undefined;
   if(s.game==="mass"&&!hat)return mass(s);
@@ -198,7 +212,7 @@ function durak(s){
   const d=s.durak,k=s.dk,ende=d.status==="ende",mitte=t=>`<p style="text-align:center">${t}</p>`;
   const kopf=`<p class="dkt">Trumpf <b class="${/[♥♦]/.test(d.farbe)?"r":""}">${d.farbe}</b> · Stapel ${d.stapel}${d.schieb?" · mit Schieben":""}</p>`;
   const tisch=`<div class="dktisch">${d.tisch.length?d.tisch.map(p=>`<span>${dkK(p[0])}${p[1]?dkK(p[1],"ab"):""}</span>`).join(""):mitte(ende?"":d.status==="pause"?esc(d.text):"Der Tisch ist leer")}</div>`;
-  if(k.zuschauer)return[`<main>${kopf}${tisch}<h2 style="text-align:center">${esc(ende?d.text:d.wer||d.text)}</h2>${mitte("Am Tisch sitzen höchstens sechs Leute. In der nächsten Partie bist du dabei.")}</main>`,null];
+  if(k.zuschauer)return[`<main>${kopf}${tisch}<h2 style="text-align:center">${esc(ende?d.text:d.wer||d.text)}</h2>${mitte("Am Tisch sitzen höchstens sechs Leute. "+(d.partie<d.von?"In der nächsten Partie bist du dabei.":"Beim nächsten Mal bist du dabei."))}</main>`,null];
   if(ende)return[`<main class="mitte"><div class="gross">${k.durak?"🤡":k.raus?"🎉":"🃏"}</div><h1>${k.durak?"Du bist der Durak!":esc(d.text)}</h1><p>${d.partie<d.von?"Gleich kommt die nächste Partie.":"Das war die letzte Partie."}</p></main>`,null];
   if(k.rolle==="raus")return[`<main>${kopf}${tisch}<h2 style="text-align:center">Du bist fertig! 🎉</h2>${mitte("Alle Karten sind weg, du kannst nicht mehr Durak werden.")}</main>`,null];
   const w=k.karten.find(x=>x.k===dkWahl)||null;if(!w)dkWahl="";

@@ -9,8 +9,6 @@ import (
 
 // Bingo mit 75 Zahlen: Jeder hat eine eigene Karte auf dem Handy, der Fernseher zieht.
 
-const bgTakt = 5500 * time.Millisecond
-
 type Bingo struct {
 	topf    []int
 	gezogen []int
@@ -105,7 +103,7 @@ func (g *Game) bingoZieh() {
 	b.topf = b.topf[1:]
 	b.gezogen = append(b.gezogen, z)
 	b.war[z] = true
-	b.status, b.bis, b.text = "zieht", time.Now().Add(bgTakt), ""
+	b.status, b.bis, b.text = "zieht", time.Now().Add(time.Duration(g.set.Takt*float64(time.Second))), ""
 	b.v++
 }
 
@@ -266,7 +264,7 @@ func (g *Game) bingoRoute(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p.Seen = time.Now()
-	if g.phase != "bingo" || in.Step != g.step || g.paused {
+	if g.phase != "bingo" || in.Step != g.step { // in der Pause darf weiter gesucht und angekreuzt werden
 		fehler(w, 409, "Das geht gerade nicht.")
 		return
 	}

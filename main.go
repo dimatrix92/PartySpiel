@@ -146,16 +146,42 @@ func (g *Game) rundensieg() {
 	}
 }
 
+// Voreinstellung und Höchstwert der Runden je Spiel
+var rundenStd = map[string][2]int{"quiz": {3, 30}, "schaetzen": {3, 25}, "musik": {3, 20}, "wahrfalsch": {3, 24}, "emoji": {3, 20}, "reaktion": {2, 20}, "tippen": {1, 10},
+	"werwuerde": {3, 24}, "pferde": {1, 10}, "wolke": {1, 8}, "mass": {3, 20}, "rad": {1, 10}, "bingo": {1, 10}, "poker": {6, 50}, "durak": {2, 10}}
+
+func (g *Game) runden(spiel string) int {
+	r := rundenStd[spiel]
+	if n := g.set.Runden[spiel]; n > 0 {
+		return min(n, r[1])
+	}
+	return r[0]
+}
+
+func rundenPruef(m map[string]int) map[string]int {
+	o := map[string]int{}
+	for k, r := range rundenStd {
+		o[k] = r[0]
+		if n := m[k]; n > 0 {
+			o[k] = min(n, r[1])
+		}
+	}
+	return o
+}
+
 type Settings struct {
-	Games  []string `json:"games"`
-	Per    int      `json:"per"`
-	Auto   bool     `json:"auto"`
-	DJ     bool     `json:"dj"`
-	Hand   bool     `json:"hand"`   // Pferderennen: Karten einzeln aufdecken
-	Chips  bool     `json:"chips"`  // Pferderennen: mit Chips setzen, erhöhen, aussteigen
-	Offen  bool     `json:"offen"`  // Pferderennen: zeigen, wer auf welche Farbe gesetzt hat
-	Wolke  []string `json:"wolke"`  // eigene Umfragen, haben Vorrang
-	Schieb bool     `json:"schieb"` // Durak: Weiterschieben erlaubt
+	Games  []string       `json:"games"`
+	Runden map[string]int `json:"runden"` // wie oft jedes Spiel gespielt wird
+	Einzel string         `json:"einzel"` // nur dieses Spiel, leer = gemischte Runde
+	Takt   float64        `json:"takt"`   // Bingo: Sekunden pro Zahl
+	Stumm  bool           `json:"stumm"`  // Fernseher ohne Ton
+	Auto   bool           `json:"auto"`
+	DJ     bool           `json:"dj"`
+	Hand   bool           `json:"hand"`   // Pferderennen: Karten einzeln aufdecken
+	Chips  bool           `json:"chips"`  // Pferderennen: mit Chips setzen, erhöhen, aussteigen
+	Offen  bool           `json:"offen"`  // Pferderennen: zeigen, wer auf welche Farbe gesetzt hat
+	Wolke  []string       `json:"wolke"`  // eigene Umfragen, haben Vorrang
+	Schieb bool           `json:"schieb"` // Durak: Weiterschieben erlaubt
 }
 
 var alleSpiele = []string{"quiz", "schaetzen", "musik", "wahrfalsch", "emoji", "reaktion", "tippen", "werwuerde", "pferde", "wolke", "mass", "rad", "bingo", "poker", "durak"}
@@ -286,12 +312,18 @@ func andere(namen []string, ausser, n int) []string {
 
 func (g *Game) baue() []Item {
 	f := g.ladeFragen()
-	n := g.set.Per
 	var out []Item
 	order := append([]string{}, g.set.Games...)
+	if g.set.Einzel != "" {
+		order = []string{g.set.Einzel}
+	}
 	mrand.Shuffle(len(order), func(a, b int) { order[a], order[b] = order[b], order[a] })
 	for _, s := range order {
 		var bl []Item
+		n := g.runden(s)
+		if s == "musik" && g.set.Stumm && !(g.set.DJ && g.hatDJ()) {
+			continue // ohne Ton nicht lösbar
+		}
 		switch s {
 		case "quiz", "emoji":
 			var src [][]string
@@ -394,7 +426,7 @@ func (g *Game) baue() []Item {
 				bl = append(bl, Item{Q: f.WerWuerde[i], Dur: 22 * time.Second})
 			}
 		case "reaktion":
-			for i := 0; i < (n+1)/2; i++ {
+			for i := 0; i < n; i++ {
 				bl = append(bl, Item{Q: "Warte auf Grün, dann sofort tippen!"})
 			}
 		case "rad":
@@ -404,11 +436,11 @@ func (g *Game) baue() []Item {
 					namen, kats = append(namen, x[1]), append(kats, x[0])
 				}
 			}
-			for _, i := range g.waehle(s, namen, (n+3)/4) {
+			for _, i := range g.waehle(s, namen, n) {
 				bl = append(bl, Item{Q: "Glücksrad", A: kats[i], B: namen[i]})
 			}
 		case "bingo":
-			for i := 0; i < (n+3)/4; i++ {
+			for i := 0; i < n; i++ {
 				bl = append(bl, Item{Q: "Bingo"})
 			}
 		case "durak":
@@ -424,8 +456,8 @@ func (g *Game) baue() []Item {
 		case "mass":
 			arten := []string{"winkel", "groesse", "strecke", "kreis", "flaeche"}
 			mrand.Shuffle(len(arten), func(a, b int) { arten[a], arten[b] = arten[b], arten[a] })
-			for i := 0; i < n && i < len(arten); i++ {
-				it := Item{Art: arten[i], Unit: "%", Dur: 30 * time.Second}
+			for i := 0; i < n; i++ {
+				it := Item{Art: arten[i%len(arten)], Unit: "%", Dur: 30 * time.Second}
 				switch it.Art {
 				case "winkel":
 					w := 20 + mrand.Intn(150)
@@ -473,13 +505,13 @@ func (g *Game) baue() []Item {
 				bl = append(bl, it)
 			}
 		case "pferde":
-			for i := 0; i < (n+3)/4; i++ {
+			for i := 0; i < n; i++ {
 				bl = append(bl, Item{Q: "Welches Pferd gewinnt?", Opts: []string{"Pik", "Herz", "Karo", "Kreuz"}, Dur: 20 * time.Second})
 			}
 		case "wolke":
 			fr := g.set.Wolke
 			if len(fr) == 0 {
-				for _, i := range g.waehle(s, f.Wolke, (n+3)/4) {
+				for _, i := range g.waehle(s, f.Wolke, n) {
 					fr = append(fr, f.Wolke[i])
 				}
 			}
@@ -487,7 +519,9 @@ func (g *Game) baue() []Item {
 				bl = append(bl, Item{Q: q, Dur: 45 * time.Second})
 			}
 		case "tippen":
-			bl = append(bl, Item{Q: "Tippe so schnell du kannst!"})
+			for i := 0; i < n; i++ {
+				bl = append(bl, Item{Q: "Tippe so schnell du kannst!"})
+			}
 		}
 		for i := range bl {
 			bl[i].Game = s
@@ -1059,6 +1093,9 @@ func (g *Game) start() string {
 		return "Es ist noch niemand dabei."
 	}
 	it := g.baue()
+	if len(it) == 0 && g.set.Einzel == "musik" && g.set.Stumm {
+		return "Musik erkennen braucht Ton. Schalte den Ton ein oder nimm einen DJ dazu."
+	}
 	if len(it) == 0 {
 		return "Bitte mindestens ein Spiel auswählen. „Wer würde eher“ braucht drei Leute, Poker und Durak zwei."
 	}
@@ -1584,7 +1621,17 @@ func (g *Game) routen() http.Handler {
 						wl = append(wl, q)
 					}
 				}
-				g.set = Settings{gs, min(10, max(1, in.Set.Per)), in.Set.Auto, in.Set.DJ, in.Set.Hand, in.Set.Chips, in.Set.Offen, wl, in.Set.Schieb}
+				einzel := ""
+				for _, a := range alleSpiele {
+					if a == in.Set.Einzel {
+						einzel = a
+					}
+				}
+				takt := 8.5
+				if in.Set.Takt > 0 {
+					takt = min(30, max(3, in.Set.Takt))
+				}
+				g.set = Settings{gs, rundenPruef(in.Set.Runden), einzel, takt, in.Set.Stumm, in.Set.Auto, in.Set.DJ, in.Set.Hand, in.Set.Chips, in.Set.Offen, wl, in.Set.Schieb}
 				if g.set.Games == nil {
 					g.set.Games = []string{}
 				}
@@ -1622,6 +1669,8 @@ func (g *Game) routen() http.Handler {
 				g.pause(false)
 				g.radEnde()
 			}
+		case "ton":
+			g.set.Stumm = !in.An
 		case "bingoende":
 			if g.phase == "bingo" {
 				g.pause(false)
@@ -1707,7 +1756,7 @@ func main() {
 	}
 	// Poker und Durak (letzte Einträge) dauern länger und sind deshalb anfangs nicht angewählt.
 	g := &Game{key: zufall(), players: map[string]*Player{}, phase: "lobby", step: 1, abend: map[string]*Abend{}, used: map[string]bool{}, dir: dir,
-		answers: map[int]Answer{}, set: Settings{alleSpiele[:len(alleSpiele)-2], 3, true, true, true, true, false, []string{}, false}}
+		answers: map[int]Answer{}, set: Settings{alleSpiele[:len(alleSpiele)-2], rundenPruef(nil), "", 8.5, false, true, true, true, true, false, []string{}, false}}
 	if k := os.Getenv("PARTY_KEY"); k != "" {
 		g.key = k
 	}

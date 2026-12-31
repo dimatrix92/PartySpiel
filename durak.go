@@ -119,12 +119,7 @@ func (d *Durak) wertLiegt(c int) bool {
 /* ---------- Ablauf ---------- */
 
 func (g *Game) durakStart() {
-	n := len(g.players)
-	d := &Durak{gespielt: map[int]int{}, punkte: map[int]int{}, partien: map[bool]int{true: 1, false: 2}[g.set.Per <= 2]}
-	if g.set.Per >= 5 {
-		d.partien = 3
-	}
-	d.partien = max(d.partien, (n+dkPlaetze-1)/dkPlaetze) // alle sollen einmal drankommen
+	d := &Durak{gespielt: map[int]int{}, punkte: map[int]int{}, partien: g.runden("durak")}
 	g.durak = d
 	g.durakPartie()
 }

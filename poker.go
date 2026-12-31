@@ -221,7 +221,7 @@ func (p *Poker) darfErhoehen(s *Sitz) bool {
 }
 
 func (g *Game) pokerStart() {
-	p := &Poker{letzt: g.set.Per * 2, blind: pokerBlind}
+	p := &Poker{letzt: g.runden("poker"), blind: pokerBlind}
 	g.poker = p
 	l := g.liste()
 	mrand.Shuffle(len(l), func(a, b int) { l[a], l[b] = l[b], l[a] })
