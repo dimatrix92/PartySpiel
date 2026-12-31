@@ -73,7 +73,7 @@ td{padding:calc(.45*var(--u)) calc(1*var(--u));border-bottom:1px solid #ffffff33
 .lob #himmel{opacity:1}
 #stadt{position:absolute;left:0;bottom:0;width:100%;height:calc(15*var(--u));color:#00000038}.lob #stadt{color:#0a0820}
 #stadt .f{opacity:0}.lob #stadt .f{opacity:1}
-#baum{position:absolute;left:calc(3*var(--u));bottom:0;width:calc(10.8*var(--u));height:calc(13.6*var(--u));display:none}.lob #baum{display:block}
+#baum{position:absolute;left:calc(3*var(--u));bottom:0;width:calc(9*var(--u));height:calc(11.4*var(--u));display:none}.lob #baum{display:block}
 #funken{position:absolute;top:0;left:0;width:100%;height:70%;display:none}.lob #funken{display:block}
 .lk{position:absolute;overflow:visible}
 .b0{animation:gl 2.4s ease-in-out infinite}.b1{animation:gl 2.4s ease-in-out -.8s infinite}.b2{animation:gl 2.4s ease-in-out -1.6s infinite}
@@ -85,11 +85,32 @@ td{padding:calc(.45*var(--u)) calc(1*var(--u));border-bottom:1px solid #ffffff33
 .radr{flex:1;min-width:0;text-align:center}
 .tafel{display:flex;flex-wrap:wrap;justify-content:center;margin:calc(1.4*var(--u)) 0}.tafel span{display:flex;margin:0 calc(.9*var(--u)) calc(.7*var(--u))}
 .tafel i{font-style:normal;font-weight:800;width:var(--k);height:calc(var(--k)*1.28);font-size:calc(var(--k)*.72);margin:0 calc(.12*var(--u));border-radius:calc(.4*var(--u));background:#fff;color:var(--nacht);display:grid;place-content:center}.tafel .zu{background:#ffffff30;box-shadow:inset 0 0 0 calc(.15*var(--u)) #ffffff66}
+.ptisch{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between}
+.preihe{display:flex;justify-content:space-around;height:calc(12.6*var(--u))}.preihe.u{align-items:flex-end}
+.sitz{position:relative;min-width:0;margin:0 calc(.3*var(--u));background:#0000004d;border-radius:calc(1*var(--u));padding:calc(.5*var(--u));height:calc(10.4*var(--u));text-align:center;font-size:calc(1.35*var(--u));line-height:1.2;border:calc(.25*var(--u)) solid transparent}
+.sitz.dran{border-color:var(--gelb);background:#000000a0}.sitz.sieg{background:var(--gelb);color:var(--nacht)}.sitz.aus{opacity:.42}
+.sitz .n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sitz .k{display:flex;justify-content:center;height:calc(4*var(--u));margin-bottom:calc(.3*var(--u))}.sitz .k .karte{width:calc(3*var(--u));font-size:calc(1.6*var(--u));margin:0 calc(.12*var(--u));border-radius:calc(.4*var(--u))}.sitz .k .zu{border-width:calc(.18*var(--u))}
+.sitz .a{font-size:calc(1.1*var(--u));line-height:1.1;height:2.2em;overflow:hidden;opacity:.95}
+.sitz .b{position:absolute;left:50%;transform:translateX(-50%);background:var(--gelb);color:var(--nacht);font-weight:800;border-radius:99px;padding:0 .7em;bottom:calc(-2.1*var(--u));white-space:nowrap}.preihe.u .b{bottom:auto;top:calc(-2.1*var(--u))}
+.sitz .d{position:absolute;right:calc(-.4*var(--u));top:calc(-.5*var(--u));background:#fff;color:var(--nacht);font-weight:800;font-size:calc(1*var(--u));border-radius:99px;padding:.15em .5em}
+.sitz .t{position:absolute;left:0;bottom:0;height:calc(.45*var(--u));background:var(--gelb);border-radius:99px;transition:width .3s linear}
+.filz{flex:1;min-height:0;margin:calc(.9*var(--u)) calc(3*var(--u));border-radius:calc(9*var(--u));background:#0f6b42;border:calc(.7*var(--u)) solid #5b3620;display:flex;align-items:center;justify-content:center}
+.filz .tk{display:flex}.filz .tk .karte{width:calc(6.6*var(--u));height:calc(8.2*var(--u));font-size:calc(3.1*var(--u));margin:0 calc(.4*var(--u))}.filz .leer{background:#00000026}
+.filz .po{width:calc(30*var(--u));margin-left:calc(2.5*var(--u))}.filz .po b{font-size:calc(3.6*var(--u));color:var(--gelb);line-height:1.1;display:block}.filz .po p{font-size:calc(1.75*var(--u));font-weight:700;line-height:1.2;max-height:4.8em;overflow:hidden}
+.preihe.dk .sitz{width:calc(27*var(--u))}.sitz.greift{border-color:#ff5d73}.sitz.durak{background:#fff;color:var(--nacht)}.preihe.dk .k .karte{margin:0 calc(-.55*var(--u))}
+.dkf{justify-content:flex-start;padding:0 calc(3*var(--u));margin-top:0;margin-bottom:0}.dks{flex:none;width:calc(13*var(--u));text-align:center;font-size:calc(1.4*var(--u));font-weight:700}.dkst{position:relative;height:calc(8.6*var(--u))}.dkst .karte{position:absolute;left:calc(1*var(--u));top:calc(.3*var(--u));width:calc(5.6*var(--u));height:calc(8*var(--u));font-size:calc(2.6*var(--u))}.dkst .tr{left:calc(7*var(--u))}.dkst .leer{left:calc(3.6*var(--u));font-size:calc(4*var(--u))}
+.dkm{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center}.dkp{position:relative;width:calc(9*var(--u));height:calc(10.6*var(--u));margin:0 calc(.35*var(--u))}.dkp .karte{position:absolute;left:0;top:0;width:calc(6.3*var(--u));height:calc(8.4*var(--u));font-size:calc(2.9*var(--u));box-shadow:0 2px 8px #0006}.dkp .karte:first-child:not(:last-child){place-content:start;padding:calc(.4*var(--u)) calc(.5*var(--u));font-size:calc(2.2*var(--u))}.dkp .karte+.karte{left:calc(2.4*var(--u));top:calc(2.1*var(--u))}
+.bf0{background:#e4344f}.bf1{background:#1f6fe0}.bf2{background:#7b3fd0}.bf3{background:#13854a}.bf4{background:#b86a00}
+.bgt{flex:1;min-height:0;display:flex;align-items:center}.bgl{flex:none;width:calc(25*var(--u));margin-right:calc(3*var(--u));text-align:center}
+.kugel{width:calc(22*var(--u));height:calc(22*var(--u));margin:0 auto;border-radius:50%;border:calc(1.2*var(--u)) solid #fff;font-size:calc(10*var(--u));font-weight:800;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 calc(.6*var(--u)) calc(2*var(--u)) #0006}.kugel span{font-size:calc(3.6*var(--u))}
+.bgalt{display:flex;justify-content:center;margin-top:calc(1.4*var(--u));min-height:calc(4*var(--u))}.bgalt b{width:calc(4*var(--u));height:calc(4*var(--u));border-radius:50%;display:grid;place-content:center;font-size:calc(1.9*var(--u));margin:0 calc(.3*var(--u));border:2px solid #fff}
+.bgr{flex:1;min-width:0}.bgr h2{min-height:1.2em;margin-bottom:calc(1*var(--u))}.jubel{color:var(--gelb)}
+.bgg{display:grid;grid-template-columns:repeat(16,1fr);grid-gap:calc(.35*var(--u))}.bgg>*{height:calc(4.4*var(--u));display:grid;place-content:center;border-radius:calc(.6*var(--u));font-style:normal;font-weight:800;font-size:calc(2*var(--u))}.bgg b{font-size:calc(2.7*var(--u))}.bgg i{background:#ffffff17;color:#ffffff80}.bgg i.bf0,.bgg i.bf1,.bgg i.bf2,.bgg i.bf3,.bgg i.bf4{color:#fff}.bgg i.bf0{background:#e4344f}.bgg i.bf1{background:#1f6fe0}.bgg i.bf2{background:#7b3fd0}.bgg i.bf3{background:#13854a}.bgg i.bf4{background:#b86a00}
 .podest{display:flex;align-items:flex-end;justify-content:center;gap:calc(1.6*var(--u))}
 .podest div{width:calc(20*var(--u));border-radius:calc(1.2*var(--u)) calc(1.2*var(--u)) 0 0;background:#ffffff24;padding:calc(1.4*var(--u));text-align:center;font-weight:700;font-size:calc(2.2*var(--u))}
 .podest div:nth-child(2){background:var(--gelb);color:var(--nacht)}.podest .e{font-size:calc(6*var(--u));line-height:1.15;display:block}
 .lob #app .links{padding-bottom:0}.lob .abend,.lob .leute button,.lob .spiele button:not(.los):not([aria-pressed=true]){background:#0b0928b8}.lob .zeile{gap:calc(.6*var(--u))}.lob .spiele [aria-pressed=false]{opacity:1;color:#c9c5ea}
-#uhr{font-weight:700}.lob .rechts h1{font-size:calc(4.6*var(--u))}
+#uhr{font-weight:700;font-size:calc(1.5*var(--u))}.lob .rechts h1{font-size:calc(4.6*var(--u))}
 #steuer{position:fixed;right:calc(1.2*var(--u));top:calc(1*var(--u));display:flex;gap:6px;opacity:0;transition:opacity .2s;z-index:5;background:#000a;padding:8px;border-radius:12px}
 body.maus #steuer,#steuer:focus-within{opacity:1}
 #hinweis{position:fixed;left:50%;bottom:calc(2*var(--u));transform:translateX(-50%);background:#fff;color:var(--nacht);padding:.6em 1.2em;border-radius:99px;font-weight:700;z-index:9;max-width:90vw}
@@ -178,7 +199,10 @@ const G = {
   pferde: ["Pferderennen", "Setz auf eine Farbe und behalte sie für dich. Mit Chips kannst du erhöhen, mitgehen oder bluffen.", "#14532d", "🐎"],
   wolke: ["Wortwolke", "Schreib bis zu drei Begriffe. Punkte gibt es, wenn andere dasselbe denken.", "#1d3f72", "💬"],
   mass: ["Augenmaß", "Winkel, Größen, Kreise: Stell es auf deinem Handy so genau ein, wie du kannst.", "#3d2a6b", "📐"],
-  rad: ["Glücksrad", "Dreh das Rad, rate Buchstaben und löse das Rätsel.", "#5a1846", "🎡"]
+  rad: ["Glücksrad", "Dreh das Rad, rate Buchstaben und löse das Rätsel.", "#5a1846", "🎡"],
+  poker: ["Texas Hold’em", "Zwei Karten auf deinem Handy, fünf auf dem Tisch. Das beste Blatt gewinnt, oder der beste Bluff.", "#0b3d2c", "🃏"],
+  durak: ["Durak", "36 Karten, ein Trumpf. Wer am Ende noch Karten hat, ist der Durak.", "#4a1626", "🤡"],
+  bingo: ["Bingo", "Kreuz gezogene Zahlen auf deinem Handy an. Fünf in einer Reihe, dann schnell „Bingo“ drücken!", "#3a1a5e", "🎱"]
 };
 const SYM = ["♠", "♥", "♦", "♣"], SF = [1, 0, 2, 3];
 let S = null, shown = "", adresse = "", basis = 0, bild = 0;
@@ -401,6 +425,152 @@ function radZug(s) {
     rs.dataset.h = h;
     rs.innerHTML = h;
   }
+}
+/* ---------- Bingo ---------- */
+let bgV = -1, bgN = 0, bgS = 0;
+const bgStumm = () => lade("bgstumm") === "1";
+function bgSag(t) {
+  if (bgStumm() || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = "de-DE";
+    speechSynthesis.speak(u);
+  } catch (e) {
+  }
+}
+function bingoBuehne(s) {
+  bgV = s.bingo.v;
+  bgN = s.bingo.gezogen.length;
+  bgS = s.bingo.sieger.length;
+  let z = "";
+  for (let r = 0; r < 5; r++) {
+    z += '<b class="bf' + r + '">' + "BINGO"[r] + "</b>";
+    for (let i = 1; i <= 15; i++) z += '<i id="b' + (r * 15 + i) + '">' + (r * 15 + i) + "</i>";
+  }
+  $.innerHTML = kopf(s) + '<div class="bgt"><div class="bgl"><div class="kugel" id="bk"></div><div class="bgalt" id="ba"></div></div><div class="bgr"><h2 id="bt"></h2><div class="bgg">' + z + '</div></div></div><div class="fuss"><div style="flex:1;min-width:0"><p id="bs" style="font-size:calc(2.2*var(--u));font-weight:700"></p><p id="bn" style="font-size:calc(1.7*var(--u))"></p></div><button id="bz" class="los">Nächste Zahl</button><button id="bq" style="margin-left:calc(1*var(--u))"></button>' + (adresse ? '<div class="mini" style="margin-left:calc(2*var(--u))"><span>Später dazu?<br>Einfach scannen</span>' + qr(adresse) + "</div>" : "") + "</div>";
+  const q = document.getElementById("bq"), zeig = () => {
+    q.textContent = bgStumm() ? "🔇 Ansage aus" : "🔊 Ansage an";
+  };
+  zeig();
+  q.onclick = () => {
+    merke("bgstumm", bgStumm() ? "" : "1");
+    if (bgStumm() && window.speechSynthesis) speechSynthesis.cancel();
+    zeig();
+  };
+  document.getElementById("bz").onclick = () => host("next", { id: S.step });
+}
+function bingoZug(s) {
+  const b = s.bingo, e = (i) => document.getElementById(i), n = b.gezogen.length;
+  if (!e("bk")) return;
+  const setz = (id, h) => {
+    const x = e(id);
+    if (x.pkH !== h) {
+      x.pkH = h;
+      x.innerHTML = h;
+    }
+  };
+  const z = b.gezogen[n - 1], f = (x) => Math.floor((x - 1) / 15);
+  e("bk").className = "kugel bf" + (z ? f(z) : 2);
+  setz("bk", z ? "<span>" + "BINGO"[f(z)] + "</span>" + z : "<span>Bingo</span>?");
+  setz("ba", b.gezogen.slice(-6, -1).reverse().map((x) => '<b class="bf' + f(x) + '">' + x + "</b>").join(""));
+  b.gezogen.forEach((x) => {
+    const y = e("b" + x);
+    if (y && !y.className) y.className = "bf" + f(x);
+  });
+  setz("bt", b.status === "jubel" || b.status === "ende" ? '<span class="jubel">🎉 ' + esc(b.text) + "</span>" : b.text ? esc(b.text) : n + (n === 1 ? " Zahl" : " Zahlen") + " gezogen");
+  setz("bs", b.sieger.length ? b.sieger.map((x, i) => i + 1 + ". " + esc(x.emoji) + " " + esc(x.name)).join(" &nbsp; ") : b.plaetze === 1 ? "Wer hat zuerst fünf in einer Reihe?" : "Die ersten " + b.plaetze + " Bingos bekommen Punkte");
+  setz("bn", b.status === "ende" ? "" : b.nah === 1 ? "Einer Person fehlt nur noch eine Zahl!" : b.nah > 1 ? b.nah + " Leuten fehlt nur noch eine Zahl!" : "Fünf in einer Reihe: waagerecht, senkrecht oder schräg");
+  e("bz").style.display = !b.auto && b.status !== "jubel" && b.status !== "ende" ? "" : "none";
+  if (n > bgN) {
+    klang(["G5"]);
+    bgSag("BINGO"[f(z)] + ", " + z);
+  }
+  if (b.sieger.length > bgS) {
+    klang(["C5", "E5", "G5", "C6", "E6"]);
+    konfetti(3);
+    bgSag("Bingo!");
+  } else if (b.v !== bgV && /^Fehlalarm/.test(b.text)) klang(["D#4", "C4"]);
+  bgV = b.v;
+  bgN = n;
+  bgS = b.sieger.length;
+}
+/* ---------- Durak ---------- */
+let dkV = -1;
+function durakBuehne(s) {
+  dkV = -1;
+  $.innerHTML = kopf(s) + '<div class="ptisch"><div class="preihe dk" id="k0"></div><div class="filz dkf"><div class="dks" id="ks"></div><div class="dkm" id="kt"></div></div><div class="preihe u dk" id="k1"></div></div><div class="fuss"><div style="flex:1;min-width:0"><h2 id="kw" style="font-size:calc(2.6*var(--u));color:var(--gelb)"></h2><p id="kx" style="font-size:calc(1.8*var(--u));font-weight:700"></p><p id="ki" style="font-size:calc(1.3*var(--u))"></p></div><button class="los" id="kn" style="font-size:calc(2*var(--u))"></button>' + (adresse ? '<div class="mini" style="margin-left:calc(2*var(--u))"><span>Später dazu?<br>Einfach scannen</span>' + qr(adresse) + "</div>" : "") + "</div>";
+  document.getElementById("kn").onclick = () => host("next", { id: S.step });
+}
+function durakZug(s) {
+  const d = s.durak, e = (i) => document.getElementById(i);
+  if (!e("kt")) return;
+  const setz = (id, h) => {
+    const x = e(id);
+    if (x.pkH !== h) {
+      x.pkH = h;
+      x.innerHTML = h;
+    }
+  };
+  const n = d.sitze.length, oben = Math.ceil(n / 2), ende = d.status === "ende";
+  const sitz = (x) => {
+    const q = P(x.id), rolle = x.durak ? "Der Durak!" : x.platz ? x.platz === 1 ? "Als Erstes fertig" : "Fertig" : x.rolle === "an" ? "greift an" : x.rolle === "ab" ? d.status === "nimmt" ? "nimmt auf" : "wehrt ab" : x.fertig ? "legt nichts mehr" : "";
+    let k = "";
+    for (let i = 0; i < Math.min(x.n, 12); i++) k += '<div class="karte zu"></div>';
+    return '<div class="sitz ' + (x.rolle === "ab" ? "dran " : x.rolle === "an" ? "greift " : "") + (x.durak ? "durak " : ende && x.platz === 1 ? "sieg " : "") + (x.platz && !ende ? "aus" : "") + '"><div class="k">' + (x.durak ? '<span style="font-size:calc(3.6*var(--u));line-height:1">🤡</span>' : k) + '</div><div class="n">' + esc(q.emoji) + " " + esc(q.name) + '</div><div style="font-weight:800">' + (x.platz ? "Platz " + x.platz : x.n + (x.n === 1 ? " Karte" : " Karten")) + '</div><div class="a">' + rolle + "</div></div>";
+  };
+  setz("k0", d.sitze.slice(0, oben).map(sitz).join(""));
+  setz("k1", d.sitze.slice(oben).reverse().map(sitz).join(""));
+  setz("ks", '<div class="dkst">' + (d.stapel ? pkKarte(d.trumpf).replace("karte ", "karte tr ") + (d.stapel > 1 ? '<div class="karte zu"></div>' : "") : '<div class="karte leer ' + (/[♥♦]/.test(d.farbe) ? "r" : "") + '" style="background:#fff">' + d.farbe + "</div>") + "</div><p>" + (d.stapel ? "Noch " + d.stapel : "Stapel leer") + "</p>");
+  setz("kt", ende ? "<h1>" + (d.durak ? "🤡 " + esc(d.durak) + " ist der Durak!" : "Unentschieden!") + "</h1>" : d.tisch.length ? d.tisch.map((p) => '<div class="dkp">' + pkKarte(p[0]) + (p[1] ? pkKarte(p[1]) : "") + "</div>").join("") : '<h2 style="opacity:.8">' + (d.status === "pause" ? esc(d.text) : "Der Tisch ist leer") + "</h2>");
+  setz("kw", esc(ende ? "Partie " + d.partie + " von " + d.von + " ist vorbei" : d.wer || "Karten werden gezogen") + (d.bis < 16e3 && d.status !== "pause" && !ende ? " · " + Math.ceil(d.bis / 1e3) : ""));
+  setz("kx", ende || d.status === "pause" ? "" : esc(d.text));
+  setz("ki", "Partie " + d.partie + " von " + d.von + " · Trumpf " + d.farbe + " · " + (d.schieb ? "mit" : "ohne") + " Weiterschieben");
+  setz("kn", d.knopf);
+  e("kn").style.display = ende ? "" : "none";
+  if (dkV >= 0 && dkV !== d.v) klang(ende ? ["G4", "E4", "C4"] : /nimmt \d/.test(d.text) ? ["D#4", "C4"] : /schiebt/.test(d.text) ? ["C5", "G5"] : ["G4"]);
+  dkV = d.v;
+}
+/* ---------- Texas Hold'em ---------- */
+let pkTisch = 0, pkEnde = "";
+const pkKarte = (k) => '<div class="karte ' + (/[♥♦]/.test(k) ? "r" : "") + '">' + k + "</div>";
+function pokerBuehne(s) {
+  pkTisch = s.poker.tisch.length;
+  pkEnde = "";
+  $.innerHTML = kopf(s) + '<div class="ptisch"><div class="preihe" id="p0"></div><div class="filz"><div class="tk" id="pt"></div><div class="po"><b id="pp"></b><p id="px"></p></div></div><div class="preihe u" id="p1"></div></div><div class="fuss"><div style="flex:1;min-width:0"><p id="pi" style="font-weight:700"></p><p id="pw" style="font-size:calc(1.3*var(--u));margin-top:.3em"></p></div><button class="los" id="pn" style="font-size:calc(2*var(--u))"></button>' + (adresse ? '<div class="mini" style="margin-left:calc(2*var(--u))"><span>Später dazu?<br>Einfach scannen</span>' + qr(adresse) + "</div>" : "") + "</div>";
+  document.getElementById("pn").onclick = () => host("next", { id: S.step });
+}
+function pokerZug(s) {
+  const p = s.poker, e = (i) => document.getElementById(i);
+  if (!e("pt")) return;
+  const setz = (id, h) => {
+    const x = e(id);
+    if (x.pkH !== h) {
+      x.pkH = h;
+      x.innerHTML = h;
+    }
+  };
+  const da = p.sitze.filter((x) => x.im || x.chips), weg = p.sitze.filter((x) => !x.im && !x.chips), n = da.length, oben = Math.ceil(n / 2);
+  const br = Math.min(17, 90 / Math.max(oben, 1) - 0.7).toFixed(2);
+  const sitz = (x) => {
+    const sieg = p.status === "ende" && x.gew > 0;
+    return '<div class="sitz ' + (x.id === p.am ? "dran " : "") + (sieg ? "sieg " : "") + (!x.im || x.fold ? "aus" : "") + '" style="width:calc(' + br + '*var(--u))">' + (x.rolle ? '<span class="d">' + x.rolle + "</span>" : "") + '<div class="k">' + (x.karten ? x.karten.map(pkKarte).join("") : x.im && !x.fold ? '<div class="karte zu"></div><div class="karte zu"></div>' : "") + '</div><div class="n">' + esc(x.emoji) + " " + esc(x.name) + '</div><div style="font-weight:800">' + (sieg ? "+" + x.gew : x.chips) + '</div><div class="a">' + esc((oben > 7 ? (x.blatt || "").split(":")[0] : x.blatt) || (x.im ? x.akt : "Setzt aus")) + "</div>" + (x.bet ? '<span class="b">' + x.bet + "</span>" : "") + (x.id === p.am ? '<i class="t"></i>' : "") + "</div>";
+  };
+  setz("p0", da.slice(0, oben).map(sitz).join(""));
+  setz("p1", da.slice(oben).reverse().map(sitz).join(""));
+  const t = $.querySelector(".sitz .t");
+  if (t) t.style.width = Math.max(0, Math.min(100, p.bis / p.zeit * 100)) + "%";
+  setz("pt", [0, 1, 2, 3, 4].map((i) => p.tisch[i] ? pkKarte(p.tisch[i]) : '<div class="karte leer"></div>').join(""));
+  setz("pp", p.status === "ende" ? "Hand " + p.hand + " ist vorbei" : "Pot " + p.pot);
+  setz("px", esc(p.text) + (p.status === "zug" ? "<br>" + esc(p.name) + " ist dran" : ""));
+  setz("pi", "Hand " + p.hand + " von " + p.von + " · Blinds " + p.blind / 2 + " und " + p.blind);
+  setz("pw", weg.length ? "Ohne Chips: " + weg.map((x) => esc(x.emoji) + " " + esc(x.name)).join(", ") : "Eure Karten seht ihr auf dem Handy.");
+  setz("pn", p.knopf);
+  e("pn").style.display = p.status === "ende" ? "" : "none";
+  if (p.tisch.length > pkTisch) klang(["G4", "C5"]);
+  pkTisch = p.tisch.length;
+  if (p.status === "ende" && pkEnde !== p.hand) klang(["C5", "E5", "G5", "C6"]);
+  pkEnde = p.status === "ende" ? p.hand : "";
 }
 /* ---------- Silvester-Deko ---------- */
 (function deko() {
@@ -687,6 +857,27 @@ function aufloesung(s) {
     konfetti(3);
     return;
   }
+  if (s.game === "bingo") {
+    const w = s.bingo.sieger;
+    $.innerHTML = kopf(s) + '<div class="buehne"><h1>' + (w.length ? esc(w[0].name) + " hatte zuerst Bingo!" : "Diesmal kein Bingo") + "</h1>" + (w.length ? tab(w.map((x, i) => [i + 1, x.emoji + " " + x.name, "+" + zahl(x.punkte)])) : "") + "</div>";
+    klang(["E5", "G5", "C6"]);
+    if (w.length) konfetti(4);
+    return;
+  }
+  if (s.game === "durak") {
+    const z = s.players.slice().sort((a, b) => b.delta - a.delta);
+    $.innerHTML = kopf(s) + '<div class="buehne"><h1>' + (s.durak.verlierer ? "🤡 Durak: " + esc(s.durak.verlierer) : "Diesmal kein Durak") + "</h1>" + zweiSp(z.map((x) => [z.findIndex((y) => y.delta === x.delta) + 1, x.emoji + " " + x.name, x.delta ? "+" + zahl(x.delta) : "0"])) + "</div>";
+    klang(["E5", "G5", "C6"]);
+    konfetti(3);
+    return;
+  }
+  if (s.game === "poker") {
+    const z = s.poker.sitze.slice().sort((a, b) => b.chips - a.chips), top = z.filter((x) => x.chips === z[0].chips);
+    $.innerHTML = kopf(s) + '<div class="buehne"><h1>' + (z.length ? top.length === 1 ? esc(z[0].name) + " hat die meisten Chips!" : "Gleichstand an der Spitze!" : "Der Tisch ist leer") + "</h1>" + zweiSp(z.map((x) => [z.findIndex((y) => y.chips === x.chips) + 1, x.emoji + " " + x.name, x.chips ? "+" + zahl(x.chips) : "pleite"])) + "</div>";
+    klang(["E5", "G5", "C6"]);
+    konfetti(3);
+    return;
+  }
   if (s.game === "wolke") {
     $.innerHTML = kopf(s) + '<h1 style="font-size:calc(4*var(--u))" class="mitte">'.concat(esc(s.q), '</h1><div class="wolke" id="wo"></div><p class="mitte" style="font-size:calc(2.2*var(--u))">').concat(punkte(), "</p>");
     klang(["E5", "G5", "C6"]);
@@ -745,12 +936,18 @@ function zeichne() {
       else if (s.phase === "play") spielen(s);
       else if (s.phase === "race") rennen(s);
       else if (s.phase === "rad") radBuehne(s);
+      else if (s.phase === "bingo") bingoBuehne(s);
+      else if (s.phase === "durak") durakBuehne(s);
+      else if (s.phase === "poker") pokerBuehne(s);
       else if (s.phase === "reveal") aufloesung(s);
       else $.innerHTML = '<div class="buehne"><h1>Zwischenstand</h1>'.concat(zweiSp(stand()), "</div>");
     }
   }
   abendSichern(s);
   if (s.phase === "rad") radZug(s);
+  if (s.phase === "bingo") bingoZug(s);
+  if (s.phase === "durak") durakZug(s);
+  if (s.phase === "poker") pokerZug(s);
   if (s.phase === "race") rennzug(s);
   wolken(s);
   document.body.classList.toggle("lob", s.phase === "lobby" || s.phase === "final");
@@ -774,7 +971,7 @@ function person(id) {
 function einstellungen() {
   const u = S.urls || [], e = lade("adresse");
   dlg.innerHTML = '<h2 style="font-size:26px">Einstellungen</h2><div id="sw"></div>\n  <label for="wn">WLAN-Name (zeigt einen eigenen QR-Code fürs WLAN)</label><input id="wn" autocomplete="off" value="'.concat(esc(lade("wlan_n")), '"><label for="wp">WLAN-Passwort</label><input id="wp" type="password" autocomplete="off" value="').concat(esc(lade("wlan_p")), '">\n  <label for="ad">Adresse im QR-Code (nur ändern, wenn Handys nicht verbinden)</label><select id="ad"><option value="">Automatisch').concat(u[0] ? " (" + esc(u[0].slice(7)) + ")" : "", "</option>").concat(u.map((x) => "<option ".concat(x === e ? "selected" : "", ' value="').concat(esc(x), '">').concat(esc(x.slice(7)), "</option>")).join(""), '</select>\n  <label for="wq">Eigene Umfragen für die Wortwolke (eine pro Zeile, höchstens 10)</label><textarea id="wq" rows="3">').concat(esc((S.set.wolke || []).join("\n")), '</textarea>\n  <div class="zeile"><button class="los" id="sp">Speichern</button><button id="zu">Abbrechen</button><button id="an0">Rangliste zurücksetzen</button></div>');
-  document.getElementById("sw").innerHTML = [["auto", "Läuft von selbst weiter"], ["dj", "Musik: 2000er-Hits, die ein DJ abspielt"], ["hand", "Pferderennen: Karten selbst aufdecken"], ["chips", "Pferderennen: mit Chips setzen und bluffen"]].map(([k, t]) => '<label class="sw"><input type="checkbox" id="s_' + k + '"' + (S.set[k] ? " checked" : "") + ">" + t + "</label>").join("");
+  document.getElementById("sw").innerHTML = [["auto", "Läuft von selbst weiter"], ["dj", "Musik: 2000er-Hits, die ein DJ abspielt"], ["hand", "Pferderennen: Karten selbst aufdecken"], ["chips", "Pferderennen: mit Chips setzen und bluffen"], ["schieb", "Durak: Weiterschieben erlaubt"]].map(([k, t]) => '<label class="sw"><input type="checkbox" id="s_' + k + '"' + (S.set[k] ? " checked" : "") + ">" + t + "</label>").join("");
   const an = (k) => document.getElementById("s_" + k);
   an("chips").onchange = () => {
     if (an("chips").checked) an("hand").checked = true;
@@ -787,7 +984,7 @@ function einstellungen() {
     merke("wlan_p", document.getElementById("wp").value);
     merke("adresse", document.getElementById("ad").value);
     bild++;
-    host("set", { set: __spreadProps(__spreadValues({}, S.set), { wolke: document.getElementById("wq").value.split("\n"), auto: an("auto").checked, dj: an("dj").checked, hand: an("hand").checked, chips: an("chips").checked }) });
+    host("set", { set: __spreadProps(__spreadValues({}, S.set), { wolke: document.getElementById("wq").value.split("\n"), auto: an("auto").checked, dj: an("dj").checked, hand: an("hand").checked, chips: an("chips").checked, schieb: an("schieb").checked }) });
     if (an("dj").checked && !S.players.some((p) => p.host)) meld("Für die DJ-Runde: Namen anklicken und zur Spielleitung machen.");
     dlg.close();
     zeichne();

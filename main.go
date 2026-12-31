@@ -147,17 +147,18 @@ func (g *Game) rundensieg() {
 }
 
 type Settings struct {
-	Games []string `json:"games"`
-	Per   int      `json:"per"`
-	Auto  bool     `json:"auto"`
-	DJ    bool     `json:"dj"`
-	Hand  bool     `json:"hand"`  // Pferderennen: Karten einzeln aufdecken
-	Chips bool     `json:"chips"` // Pferderennen: mit Chips setzen, erhöhen, aussteigen
-	Offen bool     `json:"offen"` // Pferderennen: zeigen, wer auf welche Farbe gesetzt hat
-	Wolke []string `json:"wolke"` // eigene Umfragen, haben Vorrang
+	Games  []string `json:"games"`
+	Per    int      `json:"per"`
+	Auto   bool     `json:"auto"`
+	DJ     bool     `json:"dj"`
+	Hand   bool     `json:"hand"`   // Pferderennen: Karten einzeln aufdecken
+	Chips  bool     `json:"chips"`  // Pferderennen: mit Chips setzen, erhöhen, aussteigen
+	Offen  bool     `json:"offen"`  // Pferderennen: zeigen, wer auf welche Farbe gesetzt hat
+	Wolke  []string `json:"wolke"`  // eigene Umfragen, haben Vorrang
+	Schieb bool     `json:"schieb"` // Durak: Weiterschieben erlaubt
 }
 
-var alleSpiele = []string{"quiz", "schaetzen", "musik", "wahrfalsch", "emoji", "reaktion", "tippen", "werwuerde", "pferde", "wolke", "mass", "rad"}
+var alleSpiele = []string{"quiz", "schaetzen", "musik", "wahrfalsch", "emoji", "reaktion", "tippen", "werwuerde", "pferde", "wolke", "mass", "rad", "bingo", "poker", "durak"}
 
 type Game struct {
 	mu       sync.Mutex
@@ -172,6 +173,9 @@ type Game struct {
 	einsatz  map[int]int // Chips im Pferderennen
 	raus     map[int]bool
 	rad      *Rad
+	poker    *Poker
+	durak    *Durak
+	bingo    *Bingo
 	abend    map[string]*Abend // Rangliste des Abends, Schlüssel ist der Name
 	vorher   map[int]int       // Punktestand vor dem laufenden Spiel
 	step     int
@@ -403,6 +407,20 @@ func (g *Game) baue() []Item {
 			for _, i := range g.waehle(s, namen, (n+3)/4) {
 				bl = append(bl, Item{Q: "Glücksrad", A: kats[i], B: namen[i]})
 			}
+		case "bingo":
+			for i := 0; i < (n+3)/4; i++ {
+				bl = append(bl, Item{Q: "Bingo"})
+			}
+		case "durak":
+			if len(g.players) < 2 {
+				continue
+			}
+			bl = append(bl, Item{Q: "Durak"})
+		case "poker":
+			if len(g.players) < 2 {
+				continue
+			}
+			bl = append(bl, Item{Q: "Texas Hold’em"})
 		case "mass":
 			arten := []string{"winkel", "groesse", "strecke", "kreis", "flaeche"}
 			mrand.Shuffle(len(arten), func(a, b int) { arten[a], arten[b] = arten[b], arten[a] })
@@ -679,6 +697,24 @@ func (g *Game) spiele() {
 		g.radStart()
 		return
 	}
+	if it.Game == "bingo" {
+		g.answers = map[int]Answer{}
+		g.wechsel("bingo", 0)
+		g.bingoStart()
+		return
+	}
+	if it.Game == "durak" {
+		g.answers = map[int]Answer{}
+		g.wechsel("durak", 0)
+		g.durakStart()
+		return
+	}
+	if it.Game == "poker" {
+		g.answers = map[int]Answer{}
+		g.wechsel("poker", 0)
+		g.pokerStart()
+		return
+	}
 	g.answers, g.texte = map[int]Answer{}, map[int][]string{}
 	d := it.Dur
 	g.goAt = time.Time{}
@@ -775,6 +811,18 @@ func (g *Game) werte() {
 	case "rad":
 		for id, v := range g.rad.stand {
 			gib(id, v)
+		}
+	case "bingo":
+		for i, id := range g.bingo.sieger {
+			gib(id, g.bingo.punkte(i))
+		}
+	case "durak":
+		for id := range g.durak.gespielt {
+			gib(id, g.durak.punkte[id])
+		}
+	case "poker":
+		for _, s := range g.poker.sitze {
+			gib(s.id, s.chips)
 		}
 	case "wolke":
 		n := map[string]int{}
@@ -878,6 +926,14 @@ func (g *Game) weiter() {
 		if g.rad.status != "dreht" && g.rad.status != "fertig" {
 			g.radNaechste("Weiter geht’s")
 		}
+	case "bingo":
+		g.bingoWeiter()
+	case "durak":
+		if g.durak.status == "ende" {
+			g.durakNaechste()
+		}
+	case "poker":
+		g.pokerSchalte()
 	case "intro", "dj":
 		g.spiele()
 	case "play", "race":
@@ -939,6 +995,18 @@ func (g *Game) pause(an bool) {
 	if g.phase == "rad" {
 		g.rad.bis = g.rad.bis.Add(d)
 	}
+	if g.phase == "bingo" {
+		g.bingo.bis = g.bingo.bis.Add(d)
+	}
+	if g.phase == "durak" {
+		g.durak.bis = g.durak.bis.Add(d)
+	}
+	if g.phase == "poker" {
+		g.poker.seit = g.poker.seit.Add(d)
+		if !g.poker.bis.IsZero() {
+			g.poker.bis = g.poker.bis.Add(d)
+		}
+	}
 	for id, a := range g.answers {
 		a.T = a.T.Add(d)
 		g.answers[id] = a
@@ -953,6 +1021,18 @@ func (g *Game) tick() {
 	}
 	if g.phase == "rad" {
 		g.radTick()
+		return
+	}
+	if g.phase == "bingo" {
+		g.bingoTick()
+		return
+	}
+	if g.phase == "durak" {
+		g.durakTick()
+		return
+	}
+	if g.phase == "poker" {
+		g.pokerTick()
 		return
 	}
 	if g.phase == "play" && g.items[g.idx].Game != "tippen" {
@@ -980,7 +1060,7 @@ func (g *Game) start() string {
 	}
 	it := g.baue()
 	if len(it) == 0 {
-		return "Bitte mindestens ein Spiel auswählen. „Wer würde eher“ braucht drei Leute."
+		return "Bitte mindestens ein Spiel auswählen. „Wer würde eher“ braucht drei Leute, Poker und Durak zwei."
 	}
 	for _, p := range g.players {
 		p.Score, p.Delta = 0, 0
@@ -1013,6 +1093,15 @@ func (g *Game) gemeinsam() M {
 		m["game"], m["nr"], m["von"] = it.Game, g.idx+1, len(g.items)
 		if g.phase == "rad" {
 			m["rad"] = g.radInfo()
+		}
+		if it.Game == "bingo" && (g.phase == "bingo" || g.phase == "reveal") {
+			m["bingo"] = g.bingoInfo()
+		}
+		if it.Game == "durak" && (g.phase == "durak" || g.phase == "reveal") {
+			m["durak"] = g.durakInfo()
+		}
+		if it.Game == "poker" && (g.phase == "poker" || g.phase == "reveal") {
+			m["poker"] = g.pokerInfo()
 		}
 		if g.phase == "race" {
 			m["opts"], m["zuege"], m["etappen"] = it.Opts, g.rennen[:g.gelaufen()], etappen
@@ -1239,6 +1328,9 @@ func (g *Game) routen() http.Handler {
 	})
 
 	mux.HandleFunc("/api/rad", g.radRoute)
+	mux.HandleFunc("/api/poker", g.pokerRoute)
+	mux.HandleFunc("/api/durak", g.durakRoute)
+	mux.HandleFunc("/api/bingo", g.bingoRoute)
 	mux.HandleFunc("/api/pin", func(w http.ResponseWriter, r *http.Request) {
 		var in struct{ Pin, Token string }
 		if !lies(w, r, &in) {
@@ -1282,6 +1374,15 @@ func (g *Game) routen() http.Handler {
 		m["pin"] = g.pin != ""
 		if g.rad != nil && (g.phase == "rad" || g.phase == "reveal") {
 			m["dran"], m["stand"] = g.rad.reihe[max(0, g.rad.am)] == p.ID, g.rad.stand[p.ID]
+		}
+		if g.phase == "bingo" {
+			m["bg"] = g.bingoMein(p.ID)
+		}
+		if g.phase == "durak" {
+			m["dk"] = g.durakMein(p.ID)
+		}
+		if g.phase == "poker" {
+			m["pk"] = g.pokerMein(p.ID)
 		}
 		if p.Host && (g.phase == "dj" || g.phase == "play") {
 			m["song"] = g.items[g.idx].Song
@@ -1483,7 +1584,7 @@ func (g *Game) routen() http.Handler {
 						wl = append(wl, q)
 					}
 				}
-				g.set = Settings{gs, min(10, max(1, in.Set.Per)), in.Set.Auto, in.Set.DJ, in.Set.Hand, in.Set.Chips, in.Set.Offen, wl}
+				g.set = Settings{gs, min(10, max(1, in.Set.Per)), in.Set.Auto, in.Set.DJ, in.Set.Hand, in.Set.Chips, in.Set.Offen, wl, in.Set.Schieb}
 				if g.set.Games == nil {
 					g.set.Games = []string{}
 				}
@@ -1520,6 +1621,25 @@ func (g *Game) routen() http.Handler {
 			if g.phase == "rad" {
 				g.pause(false)
 				g.radEnde()
+			}
+		case "bingoende":
+			if g.phase == "bingo" {
+				g.pause(false)
+				g.bingoEnde()
+			}
+		case "durakzeit": // ID = Stand des Tisches, damit nichts doppelt übersprungen wird
+			if g.phase == "durak" && !g.paused && g.durak.status != "ende" && in.ID == g.durak.v {
+				g.durakZeitUm()
+			}
+		case "durakende":
+			if g.phase == "durak" {
+				g.pause(false)
+				g.durakEnde()
+			}
+		case "pokerende":
+			if g.phase == "poker" {
+				g.pause(false)
+				g.pokerEnde()
 			}
 		case "offen":
 			g.set.Offen = in.An
@@ -1585,8 +1705,9 @@ func main() {
 	if d := os.Getenv("PARTY_DIR"); d != "" {
 		dir = d
 	}
+	// Poker und Durak (letzte Einträge) dauern länger und sind deshalb anfangs nicht angewählt.
 	g := &Game{key: zufall(), players: map[string]*Player{}, phase: "lobby", step: 1, abend: map[string]*Abend{}, used: map[string]bool{}, dir: dir,
-		answers: map[int]Answer{}, set: Settings{alleSpiele, 3, true, true, true, true, false, []string{}}}
+		answers: map[int]Answer{}, set: Settings{alleSpiele[:len(alleSpiele)-2], 3, true, true, true, true, false, []string{}, false}}
 	if k := os.Getenv("PARTY_KEY"); k != "" {
 		g.key = k
 	}
