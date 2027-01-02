@@ -109,6 +109,15 @@ td{padding:calc(.45*var(--u)) calc(1*var(--u));border-bottom:1px solid #ffffff33
 .podest{display:flex;align-items:flex-end;justify-content:center;gap:calc(1.6*var(--u))}
 .podest div{width:calc(20*var(--u));border-radius:calc(1.2*var(--u)) calc(1.2*var(--u)) 0 0;background:#ffffff24;padding:calc(1.4*var(--u));text-align:center;font-weight:700;font-size:calc(2.2*var(--u))}
 .podest div:nth-child(2){background:var(--gelb);color:var(--nacht)}.podest .e{font-size:calc(6*var(--u));line-height:1.15;display:block}
+.sterne{color:var(--gelb);font-size:calc(2.2*var(--u));letter-spacing:.1em}.sterne i{font-style:normal;color:#ffffff40}
+.koppel{flex-direction:row;align-items:center;justify-content:center;max-width:calc(84*var(--u));margin:0 auto}.kq .qr{width:calc(30*var(--u));height:calc(30*var(--u));margin-right:calc(4*var(--u))}.koppel h2{font-size:calc(2.5*var(--u));margin-top:.5em}.kc{font-size:calc(9*var(--u));font-weight:800;letter-spacing:.12em;color:var(--gelb);line-height:1.2;font-variant-numeric:tabular-nums}.kl{margin-top:calc(1.6*var(--u))}.kl a{color:#fff;margin-left:calc(1.5*var(--u))}
+.plan h2{font-size:calc(2.3*var(--u));margin-bottom:.5em}.tags{display:flex;flex-wrap:wrap}.tags span{background:#fff;color:var(--nacht);font-weight:700;border-radius:99px;padding:.3em .9em;margin:0 calc(.6*var(--u)) calc(.6*var(--u)) 0;font-size:calc(1.5*var(--u))}.tags small{opacity:.65}.klein button{font-size:calc(1.2*var(--u));background:#0006}
+.wurf{display:flex;flex-wrap:wrap;justify-content:center}.wurf b{background:#0000004d;border-radius:calc(.8*var(--u));padding:.35em .8em;margin:calc(.35*var(--u));font-size:calc(1.9*var(--u))}.tafel .wurf i{display:inline;background:none;width:auto;height:auto;font-size:inherit;color:var(--gelb);margin:0 0 0 .6em}.wurf .dran{box-shadow:0 0 0 calc(.3*var(--u)) var(--gelb)}
+.farbfeld{width:calc(34*var(--u));height:calc(22*var(--u));border-radius:calc(2*var(--u));border:calc(.6*var(--u)) solid #fff;margin:0 auto}.farbfeld.klein{width:calc(18*var(--u));height:calc(11*var(--u));margin:0}.farbp{display:inline-block;width:3em;height:1em;border-radius:.3em;border:2px solid #fff;vertical-align:middle}
+.miob{flex:1;min-height:0;display:flex}.miol{flex:1;min-width:0}.leiter{list-style:none;margin:0 0 0 calc(3*var(--u));padding:calc(.8*var(--u));width:calc(18*var(--u));background:#00000040;border-radius:calc(1.2*var(--u));font-weight:700;font-size:calc(1.55*var(--u));align-self:flex-start}.leiter li{display:flex;justify-content:space-between;padding:.13em .7em;border-radius:99px}.leiter span{opacity:.6}.leiter .an{background:var(--gelb);color:var(--nacht)}.leiter .weg{opacity:.5}.mteams{max-height:calc(8*var(--u))!important}
+.th-casino{--nacht:#0c2b1e;--gelb:#f5c542}.th-casino #himmel{background:radial-gradient(ellipse at 50% 0%,#1d6b48 0%,#0f4630 45%,#08251a 100%)}.th-casino.lob #stadt{color:#041510}.th-casino #stadt .f{fill:#ffc94d}
+.th-neon{--nacht:#150a2e;--gelb:#3df0ff}.th-neon #himmel{background:linear-gradient(#0c0420 0%,#250a4d 55%,#5c1180 85%,#a31c86 100%)}.th-neon.lob #stadt{color:#0a0318;filter:drop-shadow(0 0 3px #ff4fd8) drop-shadow(0 0 10px #ff4fd8aa)}.th-neon #stadt .f{fill:#3df0ff}.roehre{top:0;left:0;right:0;bottom:0;margin:calc(.9*var(--u));border:calc(.35*var(--u)) solid #ff9be8;border-radius:calc(1.6*var(--u));box-shadow:0 0 calc(1.4*var(--u)) #ff4fd8,inset 0 0 calc(1.4*var(--u)) #ff4fd8}
+.th-geburtstag{--nacht:#3a1457;--gelb:#ffd23f}.th-geburtstag #himmel{background:linear-gradient(#5a2a8a 0%,#8a3f9e 50%,#e0708f 85%,#ffb08a 100%)}.th-geburtstag.lob #stadt{color:#3a1457}.th-geburtstag #stadt .f{fill:#ffe08a}
 .lob #app .links{padding-bottom:0}.lob .abend,.lob .leute button,.lob .spiele button:not(.los):not([aria-pressed=true]){background:#0b0928b8}.lob .zeile{gap:calc(.6*var(--u))}.lob .spiele [aria-pressed=false]{opacity:1;color:#c9c5ea}
 #uhr{font-weight:700;font-size:calc(1.5*var(--u))}.lob .rechts h1{font-size:calc(4.6*var(--u))}
 #steuer{position:fixed;right:calc(1.2*var(--u));top:calc(1*var(--u));display:flex;gap:6px;opacity:0;transition:opacity .2s;z-index:5;background:#000a;padding:8px;border-radius:12px}
@@ -207,8 +216,9 @@ const G = {
   werwuerde: ["Wer würde eher?", "Stimmt ab. Punkte gibt es, wenn du bei der Mehrheit liegst.", "#6d1f7a", "👀"],
   pferde: ["Pferderennen", "Setz auf eine Farbe und behalte sie für dich. Mit Chips kannst du erhöhen, mitgehen oder bluffen.", "#14532d", "🐎"],
   wolke: ["Wortwolke", "Schreib bis zu drei Begriffe. Punkte gibt es, wenn andere dasselbe denken.", "#1d3f72", "💬"],
-  mass: ["Augenmaß", "Winkel, Größen, Kreise: Stell es auf deinem Handy so genau ein, wie du kannst.", "#3d2a6b", "📐"],
-  rad: ["Glücksrad", "Dreh das Rad, rate Buchstaben und löse das Rätsel.", "#5a1846", "🎡"],
+  mass: ["Augenmaß", "Winkel, Farben, Städte, Zeitgefühl: Wer hat das beste Gespür?", "#3d2a6b", "📐"],
+  rad: ["Glücksrad", "Erst dreht jeder einmal: Die höchste Zahl fängt an. Dann Buchstaben raten und lösen.", "#5a1846", "🎡"],
+  mio: ["Millionen-Quiz", "15 Fragen, sie werden immer schwerer. Alle antworten gleichzeitig, wer falsch liegt, ist raus.", "#1b1464", "💎"],
   poker: ["Texas Hold’em", "Zwei Karten auf deinem Handy, fünf auf dem Tisch. Das beste Blatt gewinnt, oder der beste Bluff.", "#0b3d2c", "🃏"],
   durak: ["Durak", "36 Karten, ein Trumpf. Wer am Ende noch Karten hat, ist der Durak.", "#4a1626", "🤡"],
   bingo: ["Bingo", "Kreuz gezogene Zahlen auf deinem Handy an. Fünf in einer Reihe, dann schnell „Bingo“ drücken!", "#3a1a5e", "🎱"]
@@ -223,38 +233,74 @@ let S = null, shown = "", adresse = "", basis = 0, bild = 0;
   if (d.scrollHeight !== 1) document.body.classList.add("nogap");
   d.remove();
 })();
-let pinDa = false;
-async function pinSenden(p) {
-  const r = await fetch("/api/pin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin: p }) });
+let pinDa = false, koppelId = "", koppelT = 0;
+async function pinSenden(x) {
+  const r = await fetch("/api/pin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(x) });
   const j = await r.json();
   if (!r.ok) throw new Error(j.error);
+  freigeschaltet(j);
+}
+function freigeschaltet(j) {
+  clearTimeout(koppelT);
   KEY = j.key;
-  merke("tvpin", p);
+  if (j.pass) merke("tvpass", j.pass);
+  merke("tvpin", "");
   pinDa = false;
+  koppelId = "";
   shown = "";
   poll();
 }
 async function pinSeite() {
   if (pinDa) return;
   pinDa = true;
-  const alt = lade("tvpin");
-  if (alt) {
-    merke("tvpin", "");
+  const alt = lade("tvpass"), ap = lade("tvpin");
+  if (alt || ap) {
     try {
-      await pinSenden(alt);
+      await pinSenden(alt ? { pass: alt } : { pin: ap });
       return;
     } catch (e) {
+      merke("tvpass", "");
+      merke("tvpin", "");
     }
   }
+  thema(lade("thema") || "casino");
   document.body.classList.add("lob");
   document.body.style.background = "";
-  $.innerHTML = '<form class="buehne mitte" id="pf"><h1>Partyspiel</h1><h2>Bitte die PIN eingeben</h2><input id="pi" type="tel" autocomplete="off" aria-label="PIN" style="font-size:calc(6*var(--u));width:calc(34*var(--u));text-align:center;color:#17153b;background:#fff;border:0;border-radius:calc(1*var(--u));padding:.2em"><button class="los" style="font-size:calc(3*var(--u))">Fernseher starten</button></form>';
-  document.getElementById("pi").focus();
+  koppeln();
+}
+/* Der Fernseher zeigt einen Code, die Spielleitung scannt ihn und gibt ihn am Handy frei. */
+async function koppeln() {
+  if (!pinDa) return;
+  clearTimeout(koppelT);
+  try {
+    const r = await fetch("/api/tvcode", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: koppelId }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    if (j.key) {
+      freigeschaltet(j);
+      return;
+    }
+    if (j.id !== koppelId) {
+      koppelId = j.id;
+      const u = (j.adresse || location.origin) + "/m?tv=" + j.code;
+      $.innerHTML = '<div class="buehne koppel"><div class="kq">' + qr(u) + '</div><div><h1>Fernseher verbinden</h1><h2>Scanne den Code mit dem Handy der Spielleitung und gib dort die PIN ein.</h2><p class="kc" aria-label="Code">' + j.code + '</p><p>Schon angemeldet? Dann am Handy: Alles einstellen, Fernseher verbinden.</p><p class="kl"><button id="kp">PIN hier eingeben</button><a href="/m">Auf diesem Gerät mitspielen</a></p></div></div>';
+      document.getElementById("kp").onclick = pinHier;
+    }
+  } catch (e) {
+    meld(e.message || "Der Server antwortet nicht.");
+  }
+  koppelT = setTimeout(koppeln, 1500);
+}
+function pinHier() {
+  dlg.innerHTML = '<form id="pf"><h2 style="font-size:26px">PIN der Spielleitung</h2><input id="pi" type="tel" autocomplete="off" aria-label="PIN" style="font-size:32px;margin-top:14px"><div class="zeile"><button class="los">Fernseher starten</button><button type="button" id="pz">Abbrechen</button></div></form>';
+  document.getElementById("pz").onclick = () => dlg.close();
   document.getElementById("pf").onsubmit = (e) => {
     e.preventDefault();
     ton();
-    pinSenden(document.getElementById("pi").value).catch((x) => meld(x.message || "Das hat nicht geklappt."));
+    pinSenden({ pin: document.getElementById("pi").value }).then(() => dlg.close()).catch((x) => meld(x.message || "Das hat nicht geklappt."));
   };
+  dlg.showModal();
+  document.getElementById("pi").focus();
 }
 async function host(action, x = {}) {
   const r = await fetch("/api/host", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(__spreadValues({ key: KEY, action }, x)) }).catch(() => null);
@@ -386,22 +432,25 @@ function zweiSp(z) {
   return z.length > 8 ? '<div class="zwei-sp">'.concat(tab(z.slice(0, h))).concat(tab(z.slice(h)), "</div>") : tab(z);
 }
 /* ---------- Glücksrad ---------- */
-let radNr = 0, radWinkel = 0, radText = "";
+let radN = 0, radNr = 0, radWinkel = 0, radText = "";
 const RF = ["#e4344f", "#1f6fe0", "#b86a00", "#13854a", "#7b3fd0", "#0f8a94"];
 function radBuehne(s) {
   const fe = s.rad.felder, n = fe.length, w = 360 / n;
   const teile = fe.map((f, i) => {
-    const a = (i - 0.5) * w * Math.PI / 180, b = (i + 0.5) * w * Math.PI / 180, t = f === -1 ? "Bankrott" : f === 0 ? "Aussetzen" : f;
-    return '<path d="M0 0L' + 96 * Math.sin(a) + " " + -96 * Math.cos(a) + "A96 96 0 0 1 " + 96 * Math.sin(b) + " " + -96 * Math.cos(b) + 'Z" fill="' + (f === -1 ? "#111" : f === 0 ? "#777" : RF[i % 6]) + '" stroke="#fff" stroke-width="1"/><text transform="rotate(' + i * w + ') translate(0 -88) rotate(90)" x="0" y="0" fill="#fff" font-weight="800" font-size="' + (f <= 0 ? 11 : 17) + '" dominant-baseline="central">' + t + "</text>";
+    const a = (i - 0.5) * w * Math.PI / 180, b = (i + 0.5) * w * Math.PI / 180, t = s.rad.start ? f : f === -1 ? "Bankrott" : f === 0 ? "Aussetzen" : f;
+    return '<path d="M0 0L' + 96 * Math.sin(a) + " " + -96 * Math.cos(a) + "A96 96 0 0 1 " + 96 * Math.sin(b) + " " + -96 * Math.cos(b) + 'Z" fill="' + (f === -1 ? "#111" : f === 0 ? "#777" : RF[i % 6]) + '" stroke="#fff" stroke-width="1"/><text transform="rotate(' + i * w + ') translate(0 -88) rotate(90)" x="0" y="0" fill="#fff" font-weight="800" font-size="' + (s.rad.start ? 13 : f <= 0 ? 11 : 17) + '" dominant-baseline="central">' + t + "</text>";
   }).join("");
+  radN = n;
   radNr = s.rad.drehNr;
   radWinkel = radNr ? 360 - s.rad.feld * w : 0;
   radText = "";
   $.innerHTML = kopf(s) + '<div class="radb"><div class="radl"><svg viewBox="-100 -100 200 200"><circle r="99" fill="#ffd23f"/><g class="dreh" id="rd" style="transform:rotate(' + radWinkel + 'deg)">' + teile + '</g><circle r="13" fill="#ffd23f"/><circle r="8" fill="#17153b"/></svg></div><div class="radr"><h2 id="rk"></h2><div class="tafel" id="rt"></div><h2 id="rn" style="color:var(--gelb)"></h2><p id="rx" style="font-size:calc(2.2*var(--u));min-height:2.6em;margin-top:.4em"></p></div></div><div class="fuss"><div class="da" id="rs" style="max-height:calc(8*var(--u))"></div>' + (adresse ? '<div class="mini"><span>Später dazu?<br>Einfach scannen</span>' + qr(adresse) + "</div>" : "") + "</div>";
 }
 function radZug(s) {
+  if (!document.getElementById("rd")) return;
+  if (s.rad.felder.length !== radN) radBuehne(s);
   const r = s.rad, rd = document.getElementById("rd");
-  if (!rd) return;
+  rd.style.transitionDuration = r.start ? "2.6s" : "";
   if (r.drehNr !== radNr) {
     radNr = r.drehNr;
     const ziel = 360 - r.feld * (360 / r.felder.length);
@@ -409,28 +458,34 @@ function radZug(s) {
     rd.style.transform = "rotate(" + radWinkel + "deg)";
     if (ac && ac.state === "running") for (let i = 0, t = 0; i < 34; i++) {
       t += 0.045 + Math.pow(i / 34, 3) * 0.32;
-      if (t < 4.2) note(900, ac.currentTime + t, 0.04, 0.08, "square");
+      if (t < (r.start ? 2.5 : 4.2)) note(900, ac.currentTime + t, 0.04, 0.08, "square");
     }
   }
   const setz = (id, t) => {
     const e = document.getElementById(id);
     if (e.textContent !== t) e.textContent = t;
   };
-  setz("rk", r.kat);
-  setz("rn", r.status === "fertig" ? "Gelöst!" : r.name + " ist dran" + (r.status !== "dreht" && r.bis < 11e3 ? " – noch " + Math.ceil(r.bis / 1e3) : ""));
+  setz("rk", r.start ? "Wer fängt an?" : r.kat);
+  setz("rn", r.status === "reihe" ? "Die Reihenfolge steht!" : r.status === "fertig" ? "Gelöst!" : r.name + " ist dran" + (r.status !== "dreht" && r.status !== "startdreht" && r.bis < 11e3 ? " – noch " + Math.ceil(r.bis / 1e3) : ""));
   setz("rx", r.text + (r.benutzt && r.status !== "dreht" ? "  ·  Schon geraten: " + r.benutzt.split("").join(" ") : ""));
   if (r.text !== radText) {
     if (radText && r.status !== "dreht") klang(/Punkte/.test(r.text) ? ["C5", "E5", "G5"] : ["D#4", "C4"]);
     radText = r.text;
   }
   const rt = document.getElementById("rt");
-  if (rt.dataset.b !== r.brett) {
+  if (r.start) {
+    const h = '<div class="wurf">' + r.wurf.map((x, i) => '<b class="' + (x.id === r.am && r.status !== "reihe" ? "dran" : "") + '">' + (r.status === "reihe" ? i + 1 + ". " : "") + esc(P(x.id).emoji) + " " + esc(P(x.id).name) + "<i>" + (x.w ? x.w.join(" · ") : "–") + "</i></b>").join("") + "</div>";
+    if (rt.dataset.b !== h) {
+      rt.dataset.b = h;
+      rt.innerHTML = h;
+    }
+  } else if (rt.dataset.b !== r.brett) {
     rt.dataset.b = r.brett;
     const w = r.brett.split(" "), lang = Math.max.apply(null, w.map((x) => x.length)), k = Math.min(r.brett.length > 22 ? 3.8 : 4.6, 50 / lang - 0.3);
     rt.style.setProperty("--k", "calc(" + k.toFixed(2) + "*var(--u))");
     rt.innerHTML = w.map((x) => "<span>" + x.split("").map((c) => '<i class="' + (c === "_" ? "zu" : "") + '">' + (c === "_" ? "" : esc(c)) + "</i>").join("") + "</span>").join("");
   }
-  const h = (s.radstand || []).map((x) => '<b class="chip ' + (x.id === r.am ? "offen" : "") + '">' + esc(P(x.id).emoji) + " " + esc(P(x.id).name) + " " + x.v + "</b>").join("");
+  const h = (r.start ? [] : s.radstand || []).map((x) => '<b class="chip ' + (x.id === r.am ? "offen" : "") + '">' + esc(P(x.id).emoji) + " " + esc(P(x.id).name) + " " + x.v + "</b>").join("");
   const rs = document.getElementById("rs");
   if (rs.dataset.h !== h) {
     rs.dataset.h = h;
@@ -587,9 +642,33 @@ function pokerZug(s) {
   if (p.status === "ende" && pkEnde !== p.hand) klang(["C5", "E5", "G5", "C6"]);
   pkEnde = p.status === "ende" ? p.hand : "";
 }
-/* ---------- Silvester-Deko ---------- */
-(function deko() {
-  const F = ["#ffd23f", "#ff5d73", "#4cc3ff", "#5fe08f"], D = document.getElementById("deko");
+/* ---------- Aussehen ---------- */
+const THEMEN = { casino: "🎰 Casino", neon: "🪩 Neon-Party", geburtstag: "🎂 Geburtstag", silvester: "🎆 Silvester" };
+let themaJetzt = "";
+function thema(t) {
+  if (!THEMEN[t]) t = "casino";
+  if (t === themaJetzt) return;
+  document.body.classList.remove("th-" + themaJetzt);
+  themaJetzt = t;
+  document.body.classList.add("th-" + t);
+  merke("thema", t);
+  rahmen(t);
+}
+function rahmen(t) {
+  const F = t === "casino" ? ["#ffd23f", "#fff0b0", "#ffb52e", "#fff0b0"] : ["#ffd23f", "#ff5d73", "#4cc3ff", "#5fe08f"], D = document.getElementById("deko");
+  [].slice.call(D.querySelectorAll(".lk")).forEach((e) => e.remove());
+  const wimpel = (n, L, tief) => {
+    const b = L / n;
+    let l = "", p = "M0 0";
+    for (let i = 0; i < n; i++) {
+      p += "Q" + (i + 0.5) * b + " " + tief * 2 + " " + (i + 1) * b + " 0";
+      for (let j = 0; j < 5; j++) {
+        const u = (j + 0.5) / 5, x = (i + u) * b, y = 4 * tief * u * (1 - u);
+        l += '<path d="M' + (x - 17).toFixed(0) + " " + y.toFixed(0) + "h34l-17 36z" + '" fill="' + ["#ff5d73", "#ffd23f", "#4cc3ff", "#5fe08f", "#c77dff"][(i + j) % 5] + '"/>';
+      }
+    }
+    return l + '<path d="' + p + '" fill="none" stroke="#fff" stroke-width="3"/>';
+  };
   const kette = (n, L, tief) => {
     // Lichterkette entlang einer Strecke der Länge L mit n Bögen
     const b = L / n;
@@ -603,9 +682,10 @@ function pokerZug(s) {
     }
     return '<path d="' + p + '" fill="none" stroke="#0b2417" stroke-width="4"/>' + l;
   };
-  const oben = '<svg class="lk" viewBox="0 0 1920 60" preserveAspectRatio="none" style="top:0;left:0;width:100%;height:calc(3.1*var(--u))">' + kette(8, 1920, 30) + "</svg>";
-  const seite = (lr) => '<svg class="lk" viewBox="0 0 60 1080" preserveAspectRatio="none" style="top:0;' + lr + ':0;width:calc(3.1*var(--u));height:100%"><g transform="' + (lr === "left" ? "matrix(0 1 1 0 0 0)" : "matrix(0 1 -1 0 60 0)") + '">' + kette(5, 1080, 26) + "</g></svg>";
-  D.insertAdjacentHTML("beforeend", oben + seite("left") + seite("right"));
+  const bogen = (n, L, tief) => t === "geburtstag" ? wimpel(n, L, tief * 0.45) : kette(n, L, t === "casino" ? 2 : tief);
+  const oben = '<svg class="lk" viewBox="0 0 1920 60" preserveAspectRatio="none" style="top:0;left:0;width:100%;height:calc(3.1*var(--u))">' + bogen(8, 1920, 30) + "</svg>";
+  const seite = (lr) => '<svg class="lk" viewBox="0 0 60 1080" preserveAspectRatio="none" style="top:0;' + lr + ':0;width:calc(3.1*var(--u));height:100%"><g transform="' + (lr === "left" ? "matrix(0 1 1 0 0 0)" : "matrix(0 1 -1 0 60 0)") + '">' + bogen(5, 1080, 26) + "</g></svg>";
+  D.insertAdjacentHTML("beforeend", t === "neon" ? '<div class="lk roehre"></div>' : oben + (t === "geburtstag" ? "" : seite("left") + seite("right")));
   // Essener Skyline: Häuser, Münster, Zeche Zollverein, Rathaus, RWE-Turm, Alte Synagoge
   let h = "", f = "", z = 7;
   const zf = () => (z = z * 16807 % 2147483647) / 2147483647;
@@ -643,6 +723,10 @@ function pokerZug(s) {
   haus(1745, 58, 152, 14, 16);
   haus(1830, 70, 112);
   document.getElementById("stadt").innerHTML = '<g fill="currentColor" color="inherit">' + h + '</g><g class="f" fill="#ffd98a" opacity=".85">' + f + "</g>";
+  if (t !== "silvester") {
+    document.getElementById("baum").innerHTML = schmuck(t);
+    return;
+  }
   // Weihnachtsbaum
   let b = '<rect x="130" y="325" width="30" height="45" fill="#5b3620"/>';
   [["#0f5a35", 330, 138, 150], ["#127043", 268, 116, 130], ["#168450", 206, 92, 112], ["#1b9a5e", 146, 66, 96]].forEach((e) => {
@@ -653,14 +737,86 @@ function pokerZug(s) {
   });
   b += '<path class="b0" d="M145 14l9 20l22 2l-16 15l5 22l-20 -11l-20 11l5 -22l-16 -15l22 -2z" fill="#ffd23f"/>';
   document.getElementById("baum").innerHTML = b;
-  // Sparsames Feuerwerk auf der Startseite
+}
+function schmuck(t) {
+  if (t === "casino") {
+    const ka = (w, f, z, r) => '<g transform="rotate(' + w + ' 145 360)"><rect x="95" y="150" width="100" height="150" rx="12" fill="#fff" stroke="#0c2b1e" stroke-width="3"/><text x="106" y="186" font-size="34" font-weight="800" fill="' + (r ? "#d3213d" : "#17251d") + '">' + z + '</text><text x="145" y="256" font-size="72" text-anchor="middle" fill="' + (r ? "#d3213d" : "#17251d") + '">' + f + "</text></g>";
+    const ch = (x, y, f) => '<g transform="translate(' + x + " " + y + ')"><ellipse cy="8" rx="44" ry="17" fill="#0006"/><ellipse rx="44" ry="17" fill="' + f + '"/><ellipse rx="44" ry="17" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="17 15"/><ellipse rx="27" ry="10" fill="none" stroke="#fff" stroke-width="3"/></g>';
+    return ka(-26, "♠", "A") + ka(-4, "♥", "K", 1) + ka(18, "♣", "D") + ch(75, 352, "#d3213d") + ch(75, 336, "#1f6fe0") + ch(75, 320, "#d3213d") + ch(212, 352, "#13854a") + ch(212, 336, "#b8860b");
+  }
+  if (t === "neon") {
+    let k = '<path d="M145 0V70" stroke="#9aa" stroke-width="4"/><circle cx="145" cy="185" r="115" fill="#3b2a6b"/>';
+    for (let a = 0; a < 9; a++) {
+      const y = 82 + a * 23, r = Math.sqrt(Math.max(0, 115 * 115 - Math.pow(y + 11 - 185, 2))), n = Math.max(3, Math.round(r / 13));
+      for (let i = 0; i < n; i++) {
+        const w0 = -Math.cos(i / n * Math.PI) * r, w1 = -Math.cos((i + 1) / n * Math.PI) * r;
+        k += '<rect class="b' + (a * 3 + i * 5) % 3 + '" x="' + (145 + w0 + 1).toFixed(1) + '" y="' + y + '" width="' + Math.max(1, w1 - w0 - 2).toFixed(1) + '" height="21" fill="' + ["#ff4fd8", "#3df0ff", "#b18cff", "#fff", "#7a5cff"][(a * 2 + i) % 5] + '"/>';
+      }
+    }
+    return k;
+  }
+  let k = '<ellipse cx="145" cy="352" rx="140" ry="17" fill="#fff"/><rect x="30" y="250" width="230" height="95" rx="14" fill="#ff8fab"/><rect x="62" y="170" width="166" height="84" rx="12" fill="#ffc2d1"/>';
+  for (let i = 0; i < 8; i++) k += '<circle cx="' + (44 + i * 29) + '" cy="254" r="16" fill="#fff"/>';
+  for (let i = 0; i < 6; i++) k += '<circle cx="' + (74 + i * 28.4) + '" cy="174" r="14" fill="#fff"/>';
+  for (let i = 0; i < 5; i++) k += '<rect x="' + (79 + i * 29) + '" y="118" width="10" height="46" rx="3" fill="' + ["#4cc3ff", "#ffd23f", "#5fe08f", "#c77dff", "#ff5d73"][i] + '"/><path class="b' + i % 3 + '" d="M' + (84 + i * 29) + ' 86q13 18 0 28q-13 -10 0 -28z" fill="#ffb52e"/>';
+  return k;
+}
+(function bewegung() {
+  const F = ["#ffd23f", "#ff5d73", "#4cc3ff", "#5fe08f"];
+  // Feuerwerk, fallende Kartensymbole, Lichtpunkte oder Ballons, nur auf der Startseite
   const c = document.getElementById("funken"), x = c.getContext("2d");
   c.width = 960;
   c.height = 378;
-  let teile = [], naechste = 0, vor = 0;
+  let art = "", teile = [], naechste = 0, vor = 0;
   if (!matchMedia("(prefers-reduced-motion:reduce)").matches) setInterval(() => {
     if (!document.body.classList.contains("lob") || document.hidden) return;
     const n = Date.now();
+    if (themaJetzt !== art) {
+      art = themaJetzt;
+      teile = [];
+      x.globalAlpha = 1;
+      x.clearRect(0, 0, 960, 378);
+    }
+    if (art !== "silvester") {
+      if (teile.length < 16 && n > naechste) {
+        naechste = n + 700;
+        teile.push({ x: Math.random() * 960, y: art === "geburtstag" ? 420 : art === "casino" ? -20 : 60 + Math.random() * 300, v: 0.5 + Math.random() * 0.7, r: Math.random() * 6, f: Math.random() * 4 | 0, l: 1 });
+      }
+      x.clearRect(0, 0, 960, 378);
+      teile = teile.filter((t) => t.y > -60 && t.y < 430 && t.l > 0);
+      teile.forEach((t) => {
+        t.r += 0.03;
+        if (art === "casino") {
+          t.y += t.v;
+          x.globalAlpha = 0.32;
+          x.fillStyle = t.f % 3 ? "#ffd98a" : "#ff8a8a";
+          x.font = "30px sans-serif";
+          x.fillText("♠♥♣♦"[t.f], t.x + Math.sin(t.r) * 14, t.y);
+        } else if (art === "neon") {
+          t.l -= 0.004;
+          x.globalAlpha = Math.sin(t.l * 3.14) * 0.5;
+          x.fillStyle = ["#ff4fd8", "#3df0ff", "#b18cff", "#ffffff"][t.f];
+          x.beginPath();
+          x.arc(t.x + t.r * 10, t.y, 5 + t.v * 12, 0, 6.3);
+          x.fill();
+        } else {
+          t.y -= t.v;
+          x.globalAlpha = 0.85;
+          const px = t.x + Math.sin(t.r) * 10;
+          x.strokeStyle = "#ffffff88";
+          x.beginPath();
+          x.moveTo(px, t.y + 21);
+          x.quadraticCurveTo(px + 6, t.y + 36, px, t.y + 52);
+          x.stroke();
+          x.fillStyle = F[t.f];
+          x.beginPath();
+          x.ellipse(px, t.y, 16, 20, 0, 0, 6.3);
+          x.fill();
+        }
+      });
+      x.globalAlpha = 1;
+      return;
+    }
     if (n > naechste) {
       naechste = n + 2200 + Math.random() * 2600;
       const px = 60 + Math.random() * 840, py = 50 + Math.random() * 150, f2 = F[Math.random() * 4 | 0];
@@ -685,6 +841,12 @@ function pokerZug(s) {
     });
   }, 40);
 })();
+const hierSteuern = (s) => lade("hier") === "1" || !s.cloud && !s.players.some((p) => p.host);
+/* Gesteuert wird am Handy, der Fernseher zeigt nur an. */
+function lobbyAnzeige(s) {
+  const h = s.players.filter((p) => p.host), k = s.set.einzel, l = k ? [k] : Object.keys(G).filter((g) => s.set.games.includes(g));
+  return '<div class="plan"><h2>' + (h.length ? "👑 " + esc(h.map((p) => p.name).join(" und ")) + (h.length === 1 ? " startet" : " starten") + " am Handy" : "Wer leitet? Am Handy auf „Ich leite das Spiel“ tippen") + '</h2><div class="tags">' + l.map((g) => "<span>" + G[g][3] + " " + G[g][0] + " <small>×" + s.set.runden[g] + "</small></span>").join("") + (s.mo ? "<span>🔪 " + s.mo.leben.length + " leben noch</span>" : "") + (s.set.stumm ? "<span>🔇 Ton aus</span>" : "") + '</div></div><div class="zeile klein"><button data-hier>Hier am Gerät steuern</button><button data-voll>Vollbild</button></div>';
+}
 function lobbyZeile(s) {
   const k = s.set.einzel, n = k ? s.set.runden[k] : 0;
   return '<span class="wahl"><button data-m="" aria-pressed="' + !k + '">Gemischt</button><button data-m="1" aria-pressed="' + !!k + '">Einzelspiel</button></span>' + (k ? '<span class="wahl"><button data-r="-1" aria-label="Weniger Runden">−</button><b>' + n + " " + einheit(k, n) + '</b><button data-r="1" aria-label="Mehr Runden">+</button></span>' : "<button data-ra>Runden</button>") + '<button data-ton aria-label="Ton an oder aus">' + (s.set.stumm ? "🔇 Ton aus" : "🔊 Ton an") + '</button><button data-mord>🔪 ' + (s.mo ? s.mo.leben.length + " leben noch" : "Mörder des Abends") + "</button>";
@@ -694,12 +856,40 @@ function abendTafel(s) {
   if (!l.length) return "";
   return '<div class="abend"><h2>Siege heute Abend</h2><table><tr><th></th><th></th><th>Spiele</th><th>Runden</th></tr>' + l.slice(0, lade("wlan_n") ? 5 : 6).map((a, i) => "<tr><td>" + (i + 1) + "</td><td>" + esc(a.emoji) + " " + esc(a.name) + '</td><td class="z">' + a.spiele + '</td><td class="z">' + a.runden + "</td></tr>").join("") + "</table></div>";
 }
+/* Was schon gespielt wurde, bleibt im Fernseher gespeichert, auch über mehrere Abende. */
+let gvAlt = -1, gvGeladen = false;
+async function gedaechtnis(s) {
+  if (s.gv === gvAlt) return;
+  if (gvAlt >= 0 && s.gv < gvAlt) gvGeladen = false;
+  gvAlt = s.gv;
+  if (!gvGeladen) {
+    gvGeladen = true;
+    const t = lade("gespielt");
+    if (t) {
+      gvAlt = 1e9;
+      await host("erinnere", { text: t });
+      gvAlt = S ? S.gv : -1;
+    }
+  }
+  try {
+    const j = await (await fetch("/api/gedaechtnis", { headers: { "X-Key": KEY } })).json();
+    if (j.text) merke("gespielt", j.text);
+  } catch (e) {
+    gvAlt = -1;
+  }
+}
 /* Die Rangliste liegt zusätzlich im Fernseher, falls der Server neu startet. */
 let abendVersuch = false;
 function abendSichern(s) {
   if (s.phase !== "lobby" || !s.abend) return;
   if (abendSichern.sperre) {
     if (!s.abend.length) abendSichern.sperre = false;
+    return;
+  }
+  if (s.abendweg) {
+    merke("abend", "");
+    abendSichern.alt = "";
+    abendVersuch = true;
     return;
   }
   if (s.abend.length) {
@@ -722,10 +912,10 @@ function lobby(s) {
   var _a;
   document.body.style.background = "";
   const eigene = lade("adresse"), u = eigene || ((_a = s.urls) == null ? void 0 : _a[0]) || "";
-  adresse = u;
+  adresse = u ? u + "/m" : "";
   const w = wifi();
-  const code = u ? qr(u) : "<h2>Kein Netzwerk gefunden</h2><p>Verbinde diesen Laptop mit dem WLAN.</p>";
-  $.innerHTML = '<div class="lobby"><div class="links '.concat(w ? "zwei" : "", '"><h2>Scannen und mitspielen</h2>\n  ').concat(w ? '<div class="paar"><div>'.concat(qr(w), '<p style="margin-top:.6em"><b>1.</b> Ins WLAN „').concat(esc(lade("wlan_n")), "“</p></div><div>").concat(code, '<p style="margin-top:.6em"><b>2.</b> Mitspielen</p></div></div>') : code + "<p>".concat(s.cloud ? "Geht mit WLAN und mit mobilen Daten." : "Dein Handy muss im selben WLAN sein.", "</p>"), '\n  <p class="adr">').concat(esc(u.replace(/^https?:\/\//, "")), '</p><p id="uhr"></p></div>\n  <div class="rechts"><h1>').concat(s.players.length ? s.players.length + (s.players.length === 1 ? " Person ist" : " Leute sind") + " dabei" : "Wer spielt mit?", '</h1>\n  <div class="oben"><div class="leute">').concat(s.players.map((p) => '<button data-p="'.concat(p.id, '" class="').concat(p.da ? "" : "weg", '">').concat(esc(p.emoji), " ").concat(esc(p.name)).concat(p.host ? " 👑" : "", "</button>")).join("") || "<p>Sobald jemand den Code scannt, erscheint der Name hier.</p>", "</div>" + abendTafel(s) + '</div>\n  <div class="spiele">').concat(Object.keys(G).map((k) => '<button data-g="'.concat(k, '" aria-pressed="').concat(s.set.einzel ? s.set.einzel === k : s.set.games.includes(k), '">').concat(G[k][3], " ").concat(G[k][0]).concat(k === "musik" && s.songs >= 4 ? " (".concat(s.songs, " Songs)") : "", " <small>×" + s.set.runden[k] + "</small></button>")).join(""), '</div>\n  <div class="zeile spiele"><button class="los" data-start style="font-size:calc(2.2*var(--u))">Spiel starten</button>').concat(lobbyZeile(s), '<button data-ein>⚙️ Einstellungen</button><button data-voll style="position:absolute;right:calc(3.8*var(--u));top:calc(4.4*var(--u))">Vollbild</button></div></div></div>');
+  const code = u ? qr(adresse) : "<h2>Kein Netzwerk gefunden</h2><p>Verbinde diesen Laptop mit dem WLAN.</p>";
+  $.innerHTML = '<div class="lobby"><div class="links '.concat(w ? "zwei" : "", '"><h2>Scannen und mitspielen</h2>\n  ').concat(w ? '<div class="paar"><div>'.concat(qr(w), '<p style="margin-top:.6em"><b>1.</b> Ins WLAN „').concat(esc(lade("wlan_n")), "“</p></div><div>").concat(code, '<p style="margin-top:.6em"><b>2.</b> Mitspielen</p></div></div>') : code + "<p>".concat(s.cloud ? "Geht mit WLAN und mit mobilen Daten." : "Dein Handy muss im selben WLAN sein.", "</p>"), '\n  <p class="adr">').concat(esc(u.replace(/^https?:\/\//, "").replace(/:80$/, "")), '</p><p id="uhr"></p></div>\n  <div class="rechts"><h1>').concat(s.players.length ? s.players.length + (s.players.length === 1 ? " Person ist" : " Leute sind") + " dabei" : "Wer spielt mit?", '</h1>\n  <div class="oben"><div class="leute">').concat(s.players.map((p) => '<button data-p="'.concat(p.id, '" class="').concat(p.da ? "" : "weg", '">').concat(esc(p.emoji), " ").concat(esc(p.name)).concat(p.host ? " 👑" : "", "</button>")).join("") || "<p>Sobald jemand den Code scannt, erscheint der Name hier.</p>", "</div>" + abendTafel(s) + '</div>\n  ').concat(hierSteuern(s) ? '<div class="spiele">'.concat(Object.keys(G).map((k) => '<button data-g="'.concat(k, '" aria-pressed="').concat(s.set.einzel ? s.set.einzel === k : s.set.games.includes(k), '">').concat(G[k][3], " ").concat(G[k][0]).concat(k === "musik" && s.songs >= 4 ? " (".concat(s.songs, " Songs)") : "", " <small>×" + s.set.runden[k] + "</small></button>")).join(""), '</div>\n  <div class="zeile spiele"><button class="los" data-start style="font-size:calc(2.2*var(--u))">Spiel starten</button>').concat(lobbyZeile(s), '<button data-ein>⚙️ Einstellungen</button><button data-voll style="position:absolute;right:calc(3.8*var(--u));top:calc(4.4*var(--u))">Vollbild</button>' + (s.cloud || s.players.some((p) => p.host) ? '<button data-hier>Nur anzeigen</button>' : "") + '</div>') : lobbyAnzeige(s), '</div></div>');
   $.querySelectorAll("[data-g]").forEach((b) => b.onclick = () => {
     const g = b.dataset.g, a = S.set.games;
     if (S.set.einzel) {
@@ -751,6 +941,13 @@ function lobby(s) {
   $.querySelector("[data-mord]").onclick = mordDlg;
   $.querySelector("[data-ton]").onclick = () => host("ton", { an: leise() });
   $.querySelector("[data-voll]").onclick = voll;
+  const hi = $.querySelector("[data-hier]");
+  if (hi) hi.onclick = () => {
+    merke("hier", lade("hier") === "1" ? "" : "1");
+    bild++;
+    zeichne();
+  };
+  if (!hierSteuern(s)) return;
   $.querySelector("[data-ein]").onclick = einstellungen;
   $.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => person(+b.dataset.p));
   if (s.problem) meld(s.problem);
@@ -759,22 +956,117 @@ function kopf(s) {
   return '<div class="kopf"><span>'.concat(G[s.game][3], " ").concat(G[s.game][0], "</span><span>").concat(s.nr, " von ").concat(s.von, "</span></div>");
 }
 const fuss = (s) => '<div class="fuss"><div class="da" id="da"></div>'.concat(adresse ? '<div class="mini"><span>Später dazu?<br>Einfach scannen</span>'.concat(qr(adresse), "</div>") : "", "</div>");
+const sterne = (s) => s.stufe ? '<p class="sterne" aria-label="Schwierigkeit ' + s.stufe + ' von 5">' + "★".repeat(s.stufe) + "<i>" + "★".repeat(5 - s.stufe) + "</i></p>" : "";
 function optionen(s, l) {
   const cnt = l ? s.opts.map((_, i) => Object.values(s.antworten || {}).filter((v) => v === i).length) : null, wf = s.game === "wahrfalsch";
   return '<div class="opts">'.concat(s.opts.map((o, i) => '<div class="opt o'.concat(s.game === "pferde" ? SF[i] : wf ? [3, 0][i] : i % 4, " ").concat(l ? i === l.correct ? "richtig" : "falsch" : "", '"><b>').concat(s.game === "pferde" ? SYM[i] : wf ? "✓✗"[i] : "ABCDEFGH"[i], "</b><span>").concat(esc(o), "</span>").concat(l ? "<small>".concat(cnt[i], " ×</small>") : "", "</div>")).join(""), "</div>");
 }
 const eq = '<div class="eq">'.concat([..."12345678"].map((_, i) => '<i style="animation-delay:-'.concat(i * 0.27, "s;animation-duration:").concat(0.5 + i % 3 * 0.17, 's"></i>')).join(""), "</div>");
+const KARTE = "M854 1068L851 1076L854 1080L852 1096L846 1102L844 1109L834 1101L823 1098L816 1100L811 1133L797 1145L772 1152L761 1161L754 1163L741 1177L742 1184L767 1222L757 1242L765 1245L770 1244L776 1253L771 1272L772 1281L769 1285L761 1284L745 1270L746 1262L749 1261L742 1255L743 1252L732 1250L716 1258L708 1248L688 1250L688 1241L682 1245L685 1257L681 1262L656 1261L648 1263L644 1267L623 1265L616 1277L601 1279L597 1285L598 1289L590 1290L583 1297L578 1291L567 1298L556 1298L554 1291L542 1281L547 1277L544 1275L533 1277L517 1269L509 1274L503 1274L500 1272L501 1266L498 1267L497 1281L500 1286L498 1297L485 1313L470 1318L475 1301L461 1303L458 1295L461 1292L455 1282L451 1283L447 1273L435 1274L432 1267L428 1265L421 1274L412 1276L367 1251L349 1250L342 1254L335 1254L326 1243L323 1243L323 1247L318 1247L317 1237L310 1231L307 1237L304 1229L291 1235L283 1247L283 1252L290 1256L306 1254L302 1264L294 1259L289 1265L279 1266L266 1259L246 1269L233 1269L231 1265L223 1264L218 1270L209 1272L201 1269L205 1268L206 1263L199 1265L191 1245L196 1215L202 1201L198 1187L198 1177L209 1154L211 1144L216 1139L215 1128L218 1114L223 1109L222 1093L238 1075L239 1069L252 1061L263 1036L235 1023L204 1022L190 1013L187 1003L180 1000L174 1002L166 1011L153 1010L146 1005L141 1011L138 998L128 994L119 994L118 1004L107 1002L105 993L103 994L99 983L90 974L93 969L85 958L74 951L68 952L69 932L75 917L83 912L85 895L63 889L50 869L49 871L42 853L44 834L49 831L47 826L58 819L62 811L70 810L71 806L67 800L67 781L54 780L49 774L49 771L58 759L48 757L40 742L33 743L28 728L32 727L33 721L38 719L38 710L32 706L32 699L18 700L16 687L19 686L25 689L30 682L47 669L45 667L48 664L38 666L38 659L52 636L54 629L52 609L41 595L42 586L35 583L33 574L25 572L28 564L24 559L40 551L48 553L41 546L45 544L55 550L60 549L68 557L72 556L71 550L80 552L87 547L110 542L117 531L103 521L103 517L110 510L119 508L140 488L138 479L142 466L134 451L126 455L110 451L105 447L102 436L110 433L106 429L105 423L109 421L139 422L143 389L156 365L157 319L165 305L176 309L169 304L141 301L139 284L142 274L149 273L152 270L146 261L161 248L169 245L185 243L190 246L237 239L245 241L248 253L260 267L259 272L248 276L251 283L257 284L265 292L273 286L276 274L273 271L266 272L269 259L277 256L282 261L300 269L294 278L295 300L295 280L302 268L293 248L294 240L302 216L311 210L333 221L359 215L376 215L409 261L435 269L430 264L417 262L405 253L403 241L393 235L389 221L371 211L346 210L338 203L330 186L336 184L347 187L349 176L345 168L333 172L327 162L331 149L339 146L343 139L335 144L335 142L320 143L313 147L306 140L307 134L315 132L310 129L309 131L310 124L335 122L349 112L349 108L335 92L329 92L332 89L328 80L315 69L310 55L312 42L329 41L368 50L373 58L388 55L395 57L409 48L409 53L425 57L434 66L442 64L441 60L447 62L454 75L450 75L445 80L456 80L456 99L449 108L436 113L440 115L468 110L474 115L473 126L468 130L468 138L477 122L486 118L516 131L529 140L551 129L560 128L555 129L561 131L569 127L572 128L565 132L568 145L565 162L547 175L538 176L532 184L535 191L545 193L548 199L564 191L576 189L583 195L585 202L593 199L606 208L612 186L618 186L631 166L644 167L672 160L673 173L675 176L673 168L678 162L675 162L683 152L699 142L719 111L725 117L756 117L760 120L755 123L736 120L729 122L724 124L726 128L722 127L719 130L709 127L708 135L705 133L702 140L702 147L706 150L711 149L707 145L715 135L722 132L720 130L729 130L738 123L735 130L738 125L741 129L746 127L749 133L753 133L761 123L772 120L772 125L778 130L777 133L780 146L799 153L805 162L802 164L811 163L809 167L813 167L819 177L822 176L819 172L843 163L842 167L853 175L847 186L864 203L855 213L855 217L878 233L893 236L898 232L902 234L896 241L902 242L906 275L911 285L916 313L920 318L914 328L915 338L910 351L889 366L891 377L887 384L914 403L919 412L941 431L938 440L940 444L930 456L931 463L935 478L949 487L946 506L954 514L948 527L946 542L936 553L935 560L941 566L942 574L951 584L952 593L949 605L971 617L974 621L975 638L981 649L974 683L954 726L938 720L940 707L932 709L934 698L924 688L916 692L904 688L899 697L906 699L905 702L914 707L910 714L898 714L877 727L862 731L861 737L856 740L827 743L823 746L824 751L816 762L807 756L799 766L793 764L785 778L769 779L768 789L763 794L749 787L741 789L736 795L717 796L698 818L695 834L687 822L689 819L682 816L681 811L671 809L675 815L672 821L683 833L683 844L689 854L711 865L712 873L718 876L711 898L703 904L707 912L716 917L716 925L721 929L725 941L729 943L731 957L738 961L745 973L753 975L756 972L769 979L787 1009L800 1013L808 1022L810 1032L817 1038L819 1039L823 1034L833 1038L834 1044L837 1049L845 1051ZM896 203L892 208L895 213L879 212L867 218L857 217L855 215L866 209L864 193L871 194L869 202L872 199L879 202L879 192L873 185L866 182L863 190L858 192L860 184L850 188L854 175L848 167L852 162L858 173L875 182ZM116 259L108 261L111 266L108 263L103 263L101 259L114 256ZM151 241L162 238L173 239ZM597 196L599 192L607 187L610 188L606 199L605 195L604 193L603 198ZM343 105L338 113L329 114L327 108L331 105ZM585 112L591 123L578 121L570 123L568 117L562 118L559 114L565 103L579 106ZM842 127L849 135L844 146L841 145L843 142L837 143L843 137L833 139L841 133L835 136L831 133L821 135L806 146L806 151L813 148L811 154L801 150L804 145L797 149L790 143L784 144L787 140L781 136L784 129L797 128L791 120L785 121L797 112L793 110L793 106L788 107L786 104L783 101L794 99L800 105L800 100L807 94L805 105L809 103L808 98L814 110L822 111L821 99L823 97L815 99L807 90L795 98L799 85L792 86L793 83L813 77L815 80L809 86L811 93L817 96L831 94L839 98L840 102L829 113L833 123ZM277 76L284 87L279 89L273 81L276 75L280 73ZM295 66L300 66L305 70L302 77L298 77L284 73L288 67ZM280 34L279 40L283 43L311 43L295 44L289 48L278 45L274 48L273 53L273 40L286 14L291 17L284 18L287 20L280 27ZM309 101L316 99L315 105L307 110L305 107Z";
+const karteSvg = (h, i) => '<svg viewBox="0 0 1000 1338" style="height:' + h + '" aria-hidden="true"><path d="' + KARTE + '" fill="#ffffff2e" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>' + (i || "") + "</svg>";
+const ton360 = (h) => "hsl(" + h + ",85%,50%)";
+function massBild(s) {
+  if (s.art === "groesse") return '<div class="riesig">' + esc(s.a) + " " + esc(s.b) + "</div>";
+  if (s.art === "farbe") return '<div class="farbfeld" style="background:' + ton360(s.wert) + '"></div>';
+  if (s.art === "stadt") return karteSvg("calc(22*var(--u));flex:none");
+  if (s.art === "menge") return '<canvas id="mg" style="width:calc(70*var(--u));height:calc(24*var(--u));flex:none"></canvas>';
+  return '<div class="riesig">' + { winkel: "📐", strecke: "📏", flaeche: "🟡", zeit: "⏱️" }[s.art] + "</div>";
+}
+/* Drei Sekunden lang sind die Dinge zu sehen, danach nur noch die Frage. */
+function menge(s) {
+  const c = document.getElementById("mg"), q = window.devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight, n = s.wert, st = s.step;
+  const vorbei = s.total - s.rest, da = 2500, weg = 5500;
+  c.width = W * q;
+  c.height = H * q;
+  const x = c.getContext("2d");
+  x.scale(q, q);
+  x.textAlign = "center";
+  x.textBaseline = "middle";
+  const text = (t) => {
+    x.clearRect(0, 0, W, H);
+    x.fillStyle = "#fff";
+    x.font = "800 " + H * 0.5 + "px sans-serif";
+    x.fillText(t, W / 2, H / 2);
+  };
+  const noch = () => S && S.step === st && S.phase === "play" && !S.paused && document.getElementById("mg") === c;
+  const zeig = () => {
+    // Raster mit Versatz, damit nichts aufeinanderliegt
+    const sp = Math.ceil(Math.sqrt(n * W / H * 1.5)), ze = Math.ceil(n * 1.35 / sp), b = W / sp, h = H / ze, g = Math.min(b, h) * 0.72, pl = [];
+    for (let i = 0; i < sp * ze; i++) pl.push(i);
+    for (let i = pl.length - 1; i > 0; i--) {
+      const j = Math.random() * (i + 1) | 0, t = pl[i];
+      pl[i] = pl[j];
+      pl[j] = t;
+    }
+    x.clearRect(0, 0, W, H);
+    x.font = g + "px sans-serif";
+    pl.slice(0, n).forEach((i) => {
+      x.save();
+      x.translate((i % sp + 0.5) * b + (Math.random() - 0.5) * b * 0.24, ((i / sp | 0) + 0.5) * h + (Math.random() - 0.5) * h * 0.24);
+      x.rotate((Math.random() - 0.5) * 0.9);
+      x.fillText(s.a, 0, 0);
+      x.restore();
+    });
+    klang(["G5"]);
+  };
+  const schluss = () => {
+    text("?");
+    document.getElementById("mu").textContent = "Wie viele waren das? Tippe deine Zahl ins Handy";
+    document.getElementById("mq").textContent = "Wie viele " + s.a + " waren das?";
+  };
+  if (vorbei >= weg - 300) return schluss();
+  [3, 2, 1].forEach((z, i) => {
+    const t = i * da / 3 - vorbei;
+    if (t > -800) setTimeout(() => noch() && text(z), Math.max(0, t));
+  });
+  setTimeout(() => noch() && zeig(), Math.max(0, da - vorbei));
+  setTimeout(() => noch() && schluss(), weg - vorbei);
+}
+/* ---------- Millionen-Quiz ---------- */
+let mioK = "";
+function mioBuehne(s) {
+  mioK = "";
+  $.innerHTML = kopf(s) + '<div class="miob"><div class="miol"><div id="mi0"></div><div class="balken"><i id="mi1"></i></div><div id="mi2"></div></div><ol class="leiter" id="mi3"></ol></div><div class="fuss"><div class="da mteams" id="mi4"></div>' + (adresse ? '<div class="mini"><span>Später dazu?<br>Einfach scannen</span>' + qr(adresse) + "</div>" : "") + "</div>";
+}
+function mioZug(s) {
+  const o = s.mio, e = (i) => document.getElementById(i);
+  if (!e("mi0")) return;
+  const auf = o.status === "aufl", raus = o.teams.filter((t) => t.raus === o.stufe), k = [o.stufe, o.status].join();
+  const setz = (id, h) => {
+    const x = e(id);
+    if (x.pkH !== h) {
+      x.pkH = h;
+      x.innerHTML = h;
+    }
+  };
+  if (k !== mioK) {
+    mioK = k;
+    setz("mi0", '<p style="font-weight:700">Frage ' + o.stufe + " von 15 · " + zahl(o.summen[o.stufe - 1]) + ' €</p><h1 style="font-size:calc(' + (o.q.length > 60 ? 3.3 : 4.1) + '*var(--u));margin:.35em 0 .5em">' + esc(o.q) + "</h1>");
+    setz("mi2", '<div class="opts" style="margin-top:calc(1.6*var(--u))">' + o.opts.map((t, i) => {
+      const w = auf ? o.teams.filter((x) => x.wahl === i).length : 0;
+      return '<div class="opt o' + i + " " + (auf ? i === o.richtig ? "richtig" : "falsch" : "") + '"><b>' + "ABCD"[i] + "</b><span>" + esc(t) + "</span>" + (auf ? "<small>" + w + " ×</small>" : "") + "</div>";
+    }).join("") + '</div><h2 id="mi5" style="margin-top:calc(1.4*var(--u));min-height:2.3em;color:var(--gelb)"></h2>');
+    setz("mi3", o.summen.map((x, i) => '<li class="' + (i + 1 === o.stufe ? "an" : i + 1 < o.stufe ? "weg" : "") + '"><span>' + (i + 1) + "</span>" + zahl(x) + " €</li>").reverse().join(""));
+    if (auf) klang(raus.length ? ["E4", "C4"] : ["C5", "E5", "G5"]);
+    else klang(["G4", "B4"]);
+  }
+  e("mi1").style.transform = "scaleX(" + (auf ? 0 : Math.min(1, o.bis / ((25 + o.stufe) * 1e3))) + ")";
+  setz("mi4", o.teams.map((t) => '<b class="chip ' + (t.raus ? "weg" : t.fest ? "offen" : "") + '">' + esc(t.emoji) + " " + esc(t.name) + (t.raus ? "" : t.fest ? " 🔒" : "") + "</b>").join(""));
+  const n = (l) => esc(l.map((t) => t.name).join(", "));
+  setz("mi5", auf ? raus.length ? (o.noch ? "Raus: " + n(raus) + ". Noch dabei: " + o.noch : "Alle raus: " + n(raus)) : o.letzte ? "Die Million ist geknackt!" : "Alle richtig, niemand fliegt raus!" : o.noch === 1 ? "Nur noch " + n(o.teams.filter((t) => !t.raus)) + ". Reicht es bis zur Million?" : "Noch " + o.noch + (o.team ? " Teams" : " Leute") + " dabei · " + Math.ceil(o.bis / 1e3) + " s");
+}
 function spielen(s) {
   let m;
-  if (s.game === "mass") m = '<div class="buehne mitte">' + (s.art === "groesse" ? '<div class="riesig">' + esc(s.a) + " " + esc(s.b) + "</div>" : '<div class="riesig">' + { winkel: "📐", strecke: "📏", kreis: "⭕", flaeche: "🟡" }[s.art] + "</div>") + "<h1>" + esc(s.q) + "</h1><h2>Los, auf deinem Handy!</h2></div>";
+  if (s.game === "mass") m = '<div class="buehne mitte">' + massBild(s) + '<h1 id="mq">' + esc(s.q) + '</h1><h2 id="mu">' + (s.art === "menge" ? "Gut hinschauen, gleich ist es weg!" : s.art === "farbe" ? "Stell ihn auf deinem Handy ein" : "Los, auf deinem Handy!") + "</h2></div>";
   else if (s.game === "wolke") m = '<h1 style="font-size:calc(4*var(--u))" class="mitte">'.concat(esc(s.q), '</h1><div class="wolke" id="wo"></div>');
   else if (s.game === "reaktion") m = '<div class="buehne mitte"><h1 id="gr">Warten …</h1><h2>Tippe erst, wenn es grün wird</h2></div>';
   else if (s.game === "tippen") m = '<div class="buehne"><h1 id="gr">Gleich geht’s los</h1><div id="rennen"></div></div>';
   else if (s.game === "werwuerde") m = '<div class="buehne mitte"><h1>'.concat(esc(s.q), "</h1><h2>Stimm auf deinem Handy ab</h2></div>");
   else if (s.game === "schaetzen") m = '<div class="buehne mitte"><h1>'.concat(esc(s.q), "</h1><h2>Tippe deine Zahl ins Handy</h2></div>");
-  else m = '<div class="buehne '.concat(s.game === "emoji" || s.game === "musik" ? "kompakt" : "", '">').concat(s.game === "emoji" ? '<div class="riesig mitte">'.concat(esc(s.q), "</div>") : s.game === "musik" ? '<div class="buehne mitte" style="flex:none">'.concat(eq, "<h2>").concat(esc(s.q), "</h2></div>") : '<h1 style="'.concat(s.q.length > 70 ? "font-size:calc(4.4*var(--u))" : "", '">').concat(esc(s.q), "</h1>")).concat(optionen(s), "</div>");
+  else m = '<div class="buehne '.concat(s.game === "emoji" || s.game === "musik" ? "kompakt" : "", '">').concat(s.game === "emoji" ? '<div class="riesig mitte">'.concat(esc(s.q), "</div>") : s.game === "musik" ? '<div class="buehne mitte" style="flex:none">'.concat(eq, "<h2>").concat(esc(s.q), "</h2></div>") : sterne(s) + '<h1 style="'.concat(s.q.length > 70 ? "font-size:calc(4.4*var(--u))" : "", '">').concat(esc(s.q), "</h1>")).concat(optionen(s), "</div>");
   $.innerHTML = kopf(s) + '<div style="display:flex;align-items:center;gap:calc(2*var(--u))"><div class="balken" style="flex:1"><i id="bk"></i></div><div class="uhr" id="uh"></div></div>' + m + fuss(s);
   if (s.game === "musik") musik(s);
+  if (s.art === "menge") menge(s);
   if (s.game === "reaktion" || s.game === "tippen") {
     const st = s.step;
     setTimeout(() => {
@@ -880,6 +1172,7 @@ function male(cv, e, px) {
   cv.style.height = h + "px";
   cv.getContext("2d").drawImage(b.c, b.l, b.o, b.w, b.h, 0, 0, cv.width, cv.height);
 }
+const massKarte = (s) => karteSvg("calc(24*var(--u))", (s.orte || []).map((o) => '<g transform="translate(' + (o.x * 1e3).toFixed(0) + " " + (o.y * 1338).toFixed(0) + ')"><circle r="13" fill="#ffd23f" stroke="#17153b" stroke-width="4"/><text y="-22" font-size="62" text-anchor="middle">' + esc(P(o.id).emoji) + "</text></g>").join("") + '<circle cx="' + s.ort[0] * 1e3 + '" cy="' + s.ort[1] * 1338 + '" r="24" fill="#e4344f" stroke="#fff" stroke-width="8"/>');
 function aufloesung(s) {
   const l = s.loesung, punkte = () => [...s.players].filter((p) => p.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 3).map((p) => "".concat(esc(p.emoji), " ").concat(esc(p.name), " <b>+").concat(p.delta, "</b>")).join(" &nbsp; ") || "Diesmal gibt es keine Punkte.";
   let m;
@@ -889,6 +1182,14 @@ function aufloesung(s) {
     $.innerHTML = kopf(s) + '<div class="buehne"><h2>Die Lösung</h2><h1 style="color:var(--gelb)">' + esc(s.q) + "</h1>" + (rs.length ? tab(rs.map((x, i) => [i + 1, P(x.id).emoji + " " + P(x.id).name, "+" + x.v])) : "<p>Diesmal hat niemand Punkte geholt.</p>") + "</div>";
     klang(["E5", "G5", "C6"]);
     konfetti(3);
+    return;
+  }
+  if (s.game === "mio") {
+    const o = s.mio, z = o.teams.slice().sort((a, b) => b.punkte - a.punkte);
+    const top = z.length ? z[0].geschafft : 0;
+    $.innerHTML = kopf(s) + '<div class="buehne"><h1>' + (o.sieger.length ? esc(o.sieger.length > 2 ? o.sieger.slice(0, -1).join(", ") + " und " + o.sieger[o.sieger.length - 1] : o.sieger.join(" und ")) + (top === 15 ? (o.sieger.length > 1 ? " holen" : " holt") + " die Million!" : o.sieger.length > 1 ? " gewinnen!" : " gewinnt!") : "Diesmal hat es niemand geschafft") + "</h1>" + zweiSp(z.map((x) => [z.findIndex((y) => y.punkte === x.punkte) + 1, x.emoji + " " + x.name + (x.geschafft ? " · " + zahl(o.summen[x.geschafft - 1]) + " €" : ""), "+" + zahl(x.punkte)])) + "</div>";
+    klang(["E5", "G5", "C6"]);
+    if (o.sieger.length) konfetti(top === 15 ? 12 : 4);
     return;
   }
   if (s.game === "bingo") {
@@ -919,7 +1220,7 @@ function aufloesung(s) {
   }
   if (s.game === "mass") {
     const L = innerHeight * 0.3;
-    m = '<div style="display:flex;align-items:center"><div style="flex:1"><h2>' + esc(s.q) + '</h2><h1 style="color:var(--gelb);margin-top:.3em">' + (s.art === "kreis" ? "Wer hat den rundesten?" : esc(fmt(l.value, s.unit))) + "</h1></div>" + (s.art === "groesse" ? '<canvas id="ca" style="margin-right:2vw"></canvas><canvas id="cb"></canvas>' : "") + "</div>" + (r.length ? tab(r.map((x, i) => [i + 1, P(x.id).emoji + " " + P(x.id).name, esc(fmt(x.v, s.unit)), "+" + (P(x.id).delta || 0)])) : "<p>Niemand hat etwas abgegeben.</p>");
+    m = '<div style="display:flex;align-items:center"><div style="flex:1"><h2>' + esc(s.q) + '</h2><h1 style="color:var(--gelb);margin-top:.3em">' + (s.art === "stadt" ? "📍 " + esc(s.a) : s.art === "farbe" ? "Wer hat das beste Auge?" : esc(fmt(l.value, s.unit))) + "</h1></div>" + (s.art === "farbe" ? '<div class="farbfeld klein" style="background:' + ton360(l.value) + '"></div>' : s.art === "stadt" ? massKarte(s) : s.art === "groesse" ? '<canvas id="ca" style="margin-right:2vw"></canvas><canvas id="cb"></canvas>' : "") + "</div>" + (r.length ? tab((s.art === "stadt" ? r.slice(0, 5) : r).map((x, i) => [i + 1, P(x.id).emoji + " " + P(x.id).name, s.art === "farbe" ? '<i class="farbp" style="background:' + ton360(x.v) + '"></i>' : s.art === "stadt" ? zahl(x.v) + " km daneben" : esc(fmt(x.v, s.unit)), "+" + (P(x.id).delta || 0)])) : "<p>Niemand hat etwas abgegeben.</p>");
     if (s.art === "groesse") setTimeout(() => {
       const a = document.getElementById("ca"), b = document.getElementById("cb");
       if (a && b) {
@@ -1086,7 +1387,7 @@ function mordDlg() {
 const TAFEL = ["bingo", "rad", "race", "poker", "durak"];
 function zeichne() {
   document.body.classList.toggle("pausiert", !!S.paused && TAFEL.includes(S.phase));
-  const s = S, key = [s.step, s.paused, s.phase === "lobby" ? JSON.stringify([s.players.map((p) => [p.id, p.name, p.emoji, p.da, p.host]), s.urls, s.set, s.songs, s.problem, bild, s.abend, s.mo && s.mo.leben.length]) : ""].join("|");
+  const s = S, key = [s.step, s.paused, s.phase === "lobby" ? JSON.stringify([s.players.map((p) => [p.id, p.name, p.emoji, p.da, p.host]), s.urls, s.set, s.songs, s.problem, bild, s.abend, s.mo && s.mo.leben.length, lade("hier")]) : ""].join("|");
   if (key !== shown) {
     shown = key;
     still();
@@ -1102,6 +1403,7 @@ function zeichne() {
       else if (s.phase === "play") spielen(s);
       else if (s.phase === "race") rennen(s);
       else if (s.phase === "rad") radBuehne(s);
+      else if (s.phase === "mio") mioBuehne(s);
       else if (s.phase === "bingo") bingoBuehne(s);
       else if (s.phase === "durak") durakBuehne(s);
       else if (s.phase === "poker") pokerBuehne(s);
@@ -1109,6 +1411,8 @@ function zeichne() {
       else $.innerHTML = '<div class="buehne"><h1>Zwischenstand</h1>'.concat(zweiSp(stand()), "</div>");
     }
   }
+  thema(s.set.thema);
+  gedaechtnis(s);
   abendSichern(s);
   mordZeigen(s);
   mordSichern(s);
@@ -1119,6 +1423,7 @@ function zeichne() {
     if (tonAlt && window.speechSynthesis) speechSynthesis.cancel();
     if (!tonAlt && s.phase === "play" && s.game === "musik" && !s.paused) musik(s);
   }
+  if (s.phase === "mio" && !s.paused) mioZug(s);
   if (s.phase === "bingo") bingoZug(s);
   if (s.phase === "durak") durakZug(s);
   if (s.phase === "poker") pokerZug(s);
@@ -1142,7 +1447,7 @@ function person(id) {
   });
   dlg.showModal();
 }
-const EINHEIT = { poker: ["Hand", "Hände"], durak: ["Partie", "Partien"], pferde: ["Rennen", "Rennen"], quiz: ["Frage", "Fragen"], schaetzen: ["Frage", "Fragen"], musik: ["Song", "Songs"], rad: ["Rätsel", "Rätsel"], wolke: ["Umfrage", "Umfragen"] };
+const EINHEIT = { poker: ["Hand", "Hände"], durak: ["Partie", "Partien"], pferde: ["Rennen", "Rennen"], quiz: ["Frage", "Fragen"], schaetzen: ["Frage", "Fragen"], musik: ["Song", "Songs"], rad: ["Rätsel", "Rätsel"], wolke: ["Umfrage", "Umfragen"], mio: ["Spiel", "Spiele"] };
 const einheit = (k, n) => (EINHEIT[k] || ["Runde", "Runden"])[n === 1 ? 0 : 1];
 function rundenDlg() {
   const r = Object.assign({}, S.set.runden);
@@ -1161,8 +1466,8 @@ function rundenDlg() {
 }
 function einstellungen() {
   const u = S.urls || [], e = lade("adresse");
-  dlg.innerHTML = '<h2 style="font-size:26px">Einstellungen</h2><div id="sw"></div>\n  <label for="wn">WLAN-Name (zeigt einen eigenen QR-Code fürs WLAN)</label><input id="wn" autocomplete="off" value="'.concat(esc(lade("wlan_n")), '"><label for="wp">WLAN-Passwort</label><input id="wp" type="password" autocomplete="off" value="').concat(esc(lade("wlan_p")), '">\n  <label for="ad">Adresse im QR-Code (nur ändern, wenn Handys nicht verbinden)</label><select id="ad"><option value="">Automatisch').concat(u[0] ? " (" + esc(u[0].slice(7)) + ")" : "", "</option>").concat(u.map((x) => "<option ".concat(x === e ? "selected" : "", ' value="').concat(esc(x), '">').concat(esc(x.slice(7)), "</option>")).join(""), '</select>\n  <label for="tk">Bingo: Sekunden pro gezogener Zahl</label><input id="tk" type="number" min="3" max="30" step="0.5">\n  <label for="wq">Eigene Umfragen für die Wortwolke (eine pro Zeile, höchstens 10)</label><textarea id="wq" rows="3">').concat(esc((S.set.wolke || []).join("\n")), '</textarea>\n  <div class="zeile"><button class="los" id="sp">Speichern</button><button id="zu">Abbrechen</button><button id="an0">Rangliste zurücksetzen</button></div>');
-  document.getElementById("sw").innerHTML = [["auto", "Läuft von selbst weiter"], ["dj", "Musik: 2000er-Hits, die ein DJ abspielt"], ["hand", "Pferderennen: Karten selbst aufdecken"], ["chips", "Pferderennen: mit Chips setzen und bluffen"], ["schieb", "Durak: Weiterschieben erlaubt"], ["stumm", "Fernseher ohne Ton"]].map(([k, t]) => '<label class="sw"><input type="checkbox" id="s_' + k + '"' + (S.set[k] ? " checked" : "") + ">" + t + "</label>").join("");
+  dlg.innerHTML = '<h2 style="font-size:26px">Einstellungen</h2><label for="th">Aussehen</label><select id="th">' + Object.keys(THEMEN).map((k) => '<option value="' + k + '"' + (S.set.thema === k ? " selected" : "") + ">" + THEMEN[k] + "</option>").join("") + '</select><div id="sw"></div>\n  <label for="wn">WLAN-Name (zeigt einen eigenen QR-Code fürs WLAN)</label><input id="wn" autocomplete="off" value="'.concat(esc(lade("wlan_n")), '"><label for="wp">WLAN-Passwort</label><input id="wp" type="password" autocomplete="off" value="').concat(esc(lade("wlan_p")), '">\n  <label for="ad">Adresse im QR-Code (nur ändern, wenn Handys nicht verbinden)</label><select id="ad"><option value="">Automatisch').concat(u[0] ? " (" + esc(u[0].slice(7)) + ")" : "", "</option>").concat(u.map((x) => "<option ".concat(x === e ? "selected" : "", ' value="').concat(esc(x), '">').concat(esc(x.slice(7)), "</option>")).join(""), '</select>\n  <label for="tk">Bingo: Sekunden pro gezogener Zahl</label><input id="tk" type="number" min="3" max="30" step="0.5">\n  <label for="wq">Eigene Umfragen für die Wortwolke (eine pro Zeile, höchstens 10)</label><textarea id="wq" rows="3">').concat(esc((S.set.wolke || []).join("\n")), '</textarea>\n  <div class="zeile"><button class="los" id="sp">Speichern</button><button id="zu">Abbrechen</button><button id="an0">Rangliste zurücksetzen</button></div>');
+  document.getElementById("sw").innerHTML = [["auto", "Läuft von selbst weiter"], ["dj", "Musik: 2000er-Hits, die ein DJ abspielt"], ["hand", "Pferderennen: Karten selbst aufdecken"], ["chips", "Pferderennen: mit Chips setzen und bluffen"], ["schieb", "Durak: Weiterschieben erlaubt"], ["team", "Millionen-Quiz: in Zweierteams"], ["stumm", "Fernseher ohne Ton"]].map(([k, t]) => '<label class="sw"><input type="checkbox" id="s_' + k + '"' + (S.set[k] ? " checked" : "") + ">" + t + "</label>").join("");
   const an = (k) => document.getElementById("s_" + k);
   document.getElementById("tk").value = S.set.takt;
   an("chips").onchange = () => {
@@ -1176,7 +1481,7 @@ function einstellungen() {
     merke("wlan_p", document.getElementById("wp").value);
     merke("adresse", document.getElementById("ad").value);
     bild++;
-    host("set", { set: __spreadProps(__spreadValues({}, S.set), { wolke: document.getElementById("wq").value.split("\n"), auto: an("auto").checked, dj: an("dj").checked, hand: an("hand").checked, chips: an("chips").checked, schieb: an("schieb").checked, stumm: an("stumm").checked, takt: +document.getElementById("tk").value || 8.5 }) });
+    host("set", { set: __spreadProps(__spreadValues({}, S.set), { wolke: document.getElementById("wq").value.split("\n"), auto: an("auto").checked, dj: an("dj").checked, hand: an("hand").checked, chips: an("chips").checked, schieb: an("schieb").checked, stumm: an("stumm").checked, team: an("team").checked, thema: document.getElementById("th").value, takt: +document.getElementById("tk").value || 8.5 }) });
     if (an("dj").checked && !S.players.some((p) => p.host)) meld("Für die DJ-Runde: Namen anklicken und zur Spielleitung machen.");
     dlg.close();
     zeichne();
@@ -1321,7 +1626,7 @@ async function poll() {
       S = s;
       basis = performance.now() + s.rest;
       weg = 0;
-      if (!adresse) adresse = lade("adresse") || "";
+      if (!adresse && lade("adresse")) adresse = lade("adresse") + "/m";
       zeichne();
     }
   } catch (e) {
